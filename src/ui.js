@@ -118,6 +118,7 @@ function noteRenal(P,e,r,d,pt,u){ const W=P.why.join(' '); if(!/(CrCl|eGFR|HD|CA
       const abx=/cephalo|penic|carbap|blbi|quinol|aminogly|vanco|colist|azole|acyclo|ganci|cillin|cef|penem|mycin|floxacin/i.test(cls);
       rc=rc.replace(iv[0],'q'+pick+'h')+(abx?` (CrCl ${r1(pt.crcl)} อยู่ช่วง${pick===lg?'ล่าง':'บน'}ของ ${lo}–${hi} · หากติดเชื้อรุนแรง เช่น Pseudomonas/febrile neutropenia พิจารณา q${other}h${pick===lg?'':' ตามการทำงานของไต'})`:` (หรือ q${other}h ตามอาการ)`); }
     P.rec=rc.replace(/^(\d+(?:\.\d+)?\s*(?:g|mg))\s+(?!IV|PO|iv|po)/,`$1 ${/\b(iv|inj)\b|ฉีด/i.test(r.raw)?'IV ':''}`); }
+  { const tb=W.match(/TB:[^→]*→\s*(ตาราง[^:]*:\s*[\d,]+\s*mg\/วัน)/); if(tb&&/ไม่ต้องปรับ/.test(P.rec||'')){ P.req='ขอ confirm ขนาดยา (ตารางขนาดยา TB)'; P.rec=`${tb[1]} ตามน้ำหนัก (CrCl ${pt.crcl!=null?r1(pt.crcl):'–'} ไม่ต้องปรับตามไต)`; } }
   P.mon=`ติดตาม SCr${risk?' และ'+risk[2]:''} ปรับขนาดเมื่อไตดีขึ้น`; }
 function buildNote(evs,pt){
   if(!rows.length){ if(!noteEdited) $('note').value=''; noteHtml=''; noteGen=''; return }
@@ -488,7 +489,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.43.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.43.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

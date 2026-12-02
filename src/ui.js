@@ -254,22 +254,44 @@ $('hInd').innerHTML=HEP_IND.map((x,i)=>`<option value="${i}">${x[0]}</option>`).
 const HAD_EX={amio:[900,500,33],ntg:[50,250,6],propofol:[500,50,10],cisatra:[100,50,3],dexmed:[200,50,10],ne:[8,125,15],adr:[10,100,10],dopa:[250,250,10],dobu:[250,250,10],nica:[10,100,25],fenta:[500,100,5],kcl:[40,1000,80],mg:[20,460,25],hep:[10000,100,10]};
 function loadHadEx(){const k=$('hDrug').value,e=HAD_EX[k]; $('hAmt').value=e[0];$('hVol').value=e[1];$('hRate').value=e[2];$('hAmp').value=+(e[0]/hadAmp(k).v).toFixed(2);}
 function hadNote(k,h,o,cu,V){
-  const st=o.checks.some(c=>c.lvl==='flag')?'ต้อง consult':o.checks.some(c=>c.lvl==='warn')?'ทบทวน':'OK (check2)';
+  const st=o.checks.some(c=>c.lvl==='flag')?'ต้อง consult':o.checks.some(c=>c.lvl==='warn')?'ทบทวน':'OK';
   const lineSel=$('hLine');
   const amt=V?V.amt:$('hAmt').value, amp=V?V.amp:$('hAmp').value, vol=V?V.vol:$('hVol').value, rate=V?V.rate:$('hRate').value, bw=V?V.bw:$('hBw').value;
   const line=V?V.line:(lineSel&&lineSel.value?lineSel.options[lineSel.selectedIndex].text:'');
-  const S=(typeof HAD_STD!=='undefined'&&HAD_STD[k])||{}, ic={ok:'✓',warn:'⚠',flag:'✗',info:'•'};
+  const S=(typeof HAD_STD!=='undefined'&&HAD_STD[k])||{}, ic={ok:'✓',warn:'⚠',flag:'✗',info:'•'}, f=x=>fmtN(Math.round(x*1000)/1000);
   const raw=V?V.raw:(hadList[hadSel]&&hadList[hadSel].had&&hadList[hadSel].had.key===k?hadList[hadSel].raw:'');
-  const L=[`■ ${h.name} — ผล: ${st}`,...(raw?[`  คำสั่งยา : ${raw.replace(/\s+/g,' ').trim()}`]:[]),...((()=>{ const g=V?V.seg:(hadList[hadSel]&&hadList[hadSel].had.key===k?hadList[hadSel].had:null); return g&&g.segN?[`  ชุดที่ใช้ : ${g.segTxt} (ชุด ${g.segNo}/${g.segN}${g.segNo===g.segN?' — ล่าสุด':''})`]:[]; })()),
-   h.neat?`  สูตรผสม : ไม่เจือจาง (${fmtN(o.conc)} ${cu})${line?` · สาย ${line}`:''}`:`  สูตรผสม : ${amt} ${h.u}${amp?` (${amp} amp)`:''} ใน ${vol} ml${line?` · สาย ${line}`:''}`,
-   `  Rate    : ${rate!==''&&rate!=null?rate:'– (ไม่ระบุ)'} ml/h${+rate>0?` × 24 ชม. = ${fmtN(+rate*24)} ml/วัน`:''}${(V?V.rateFrom:(raw&&hadRateFrom&&hadList[hadSel]&&+rate===hadList[hadSel].had.rate))?` (สั่ง ${V?V.rateFrom:hadRateFrom})`:''}`,
-   `  Dose    : ${o.dose!=null?fmtN(o.dose)+' '+(o.doseU||''):'–'}${bw?` (BW ${bw} kg)`:''}`,
-   `  Conc    : ${o.concTxt||fmtN(o.conc)+' '+cu}`,
-   ...(k==='kcl'?[`  K       : ${o.k!=null?o.k+' mEq/L'+($('k').dataset.dt?` (${$('k').dataset.dt})`:''):'– (ไม่มีค่า K)'}`]:[]),
-   k==='kcl'?`  จ่าย     : ${o.ampDispense??'–'} amp (${o.kclDoses||1} ครั้ง × ${o.ampPerDose??'–'} amp${o.kclDefault?' — คำสั่งไม่ระบุจำนวนครั้ง จ่าย dose เดียว':''})`:`  จ่าย     : ${o.ampDispense??'–'} ${h.pack||'amp'}/วัน${h.amps?` (${h.pack||'amp'} ${hadAmp(k).t})`:''}${h.neat&&o.volDay?` · ใช้ ${r0(o.volDay)} ml/วัน`:''}${o.bottle&&o.bottle[0]?` (${o.bottle[0]})`:''}`,
-   '','  ผลตรวจ',...o.checks.map(c=>`   ${ic[c.lvl]||'•'} ${c.txt}`)];
-  if(S.usual||S.maxDose||S.maxConc) L.push('','  มาตรฐาน',`   Usual dose : ${S.usual||'ยังไม่มีข้อมูล'}`,`   Max dose   : ${S.maxDose||'ยังไม่มีข้อมูล'}`,`   Max conc   : ${S.maxConc||'ยังไม่มีข้อมูล'}`);
-  L.push('','  ผู้ตรวจ ............................ (check2)');
+  const g=V?V.seg:(hadList[hadSel]&&hadList[hadSel].had&&hadList[hadSel].had.key===k?hadList[hadSel].had:null);
+  const used=new Set(), pick=re=>{ const c=o.checks.find((c,ix)=>!used.has(ix)&&re.test(c.txt)); if(c) used.add(o.checks.indexOf(c)); return c; };
+  const verdict=c=>c?(c.lvl==='ok'?'✓ เหมาะสม':c.lvl==='flag'?'✗ ไม่เหมาะสม':'⚠ ไม่เหมาะสม'):'';
+  const L=[`■ ${h.name} — ${st}`];
+  if(raw) L.push(`คำสั่ง : ${raw.replace(/\s+/g,' ').trim()}`);
+  if(g&&g.segN) L.push(`ชุดที่ใช้ : ${g.segTxt} (ชุด ${g.segNo}/${g.segN}${g.segNo===g.segN?' — ล่าสุด':''})`);
+  L.push(h.neat?`สูตร   : ไม่เจือจาง = ${f(o.conc)} ${cu}`:`สูตร   : ${amt} ${h.u}${amp?` (${amp} amp)`:''} ÷ ${vol} ml = ${f(o.conc)} ${cu}`);
+  // Dose: สูตร + ความเหมาะสม
+  const dc=pick(/^Dose\s/i), du=String(o.doseU||''), mu=du.match(/^(mg|mcg|g|meq|mEq|unit|units)\s*\/\s*(?:(kg)\s*\/\s*)?(min|h|hr)$/i);
+  if(+rate>0&&o.perH!=null){ let st2=`${f(o.conc)} ${cu} × ${rate} ml/h = ${f(o.perH)} ${h.u}/h`;
+    if(mu&&o.dose!=null&&(mu[2]||/min/i.test(mu[3])||mu[1].toLowerCase()!==h.u.toLowerCase())){ const cv={'mg>mcg':'×1,000','mcg>mg':'÷1,000','g>mg':'×1,000'}[h.u.toLowerCase()+'>'+mu[1].toLowerCase()]; st2+=` → ${[cv,/min/i.test(mu[3])&&'÷60',mu[2]&&bw&&`÷${bw} kg`].filter(Boolean).join(' ')} = ${f(o.dose)} ${du}`; }
+    L.push(`Dose   : ${st2}`); }
+  else L.push(`Dose   : ${o.dose!=null?f(o.dose)+' '+du:'– (ไม่ระบุ rate)'}`);
+  if(dc) L.push(`         ${verdict(dc)}${dc.lvl==='ok'?'':' เพราะ'} ${dc.txt.replace(/^Dose\s*[\d.,]+\s*\S+\s*/i,'')}`);
+  // Conc: แยกสาย peripheral / central
+  const cc=pick(/^Conc\s/i), mc=String(S.maxConc||'');
+  const pm=mc.match(/peripheral\s*≤\s*([\d.]+)\s*([^\s·,]*)/i), cm=mc.match(/central\s*≤\s*([\d.]+)\s*([^\s·,]*)/i);
+  if(pm||cm){ L.push('Conc   :');
+    const row=(nm,m)=>{ if(!m) return; const lu=m[2]||cu, perL=/\/\s*L\b/i.test(lu)&&/\/\s*ml/i.test(cu), cv=perL?o.conc*1000:o.conc, lim=+m[1], ok=cv<=lim*1.0001, sel=line&&new RegExp(nm,'i').test(line);
+      L.push(`  • ${nm==='Peripheral'?'Peripheral':'Central   '} : ${ok?'✓ เหมาะสม':'✗ ไม่เหมาะสม เพราะ'} ${f(cv)} ${ok?'≤':'>'} ${m[1]} ${lu} (มาตรฐานกำหนด ≤ ${m[1]} ${lu})${sel?' ← สายที่สั่ง':''}`); };
+    row('Peripheral',pm); row('Central',cm); }
+  else if(cc) L.push(`Conc   : ${f(o.conc)} ${cu} ${verdict(cc)} — ${cc.txt}`);
+  else L.push(`Conc   : ${o.concTxt||f(o.conc)+' '+cu}${mc?` (มาตรฐาน ${mc})`:''}`);
+  if(k==='kcl') L.push(`K      : ${o.k!=null?o.k+' mEq/L'+($('k').dataset.dt?` (${$('k').dataset.dt})`:''):'– (ไม่มีค่า K)'}`);
+  // ต่อวัน + จ่าย
+  const dd=pick(/ต่อวัน|\/day|mg\/วัน/i);
+  if(+rate>0&&o.perDay!=null) L.push(`ต่อวัน : ${rate} ml/h × 24 = ${fmtN(+rate*24)} ml = ${f(o.perDay)} ${h.u}${dd?` ${dd.lvl==='ok'?'✓':ic[dd.lvl]} ${dd.txt.replace(/^ต่อวัน\s*[\d.,]+\s*\S+\s*/,'')}`:''}`);
+  L.push(k==='kcl'?`จ่าย   : ${o.ampDispense??'–'} amp (${o.kclDoses||1} ครั้ง × ${o.ampPerDose??'–'} amp${o.kclDefault?' — ไม่ระบุจำนวนครั้ง จ่าย dose เดียว':''})`:`จ่าย   : ${o.ampDispense??'–'} ${h.pack||'amp'}/วัน${h.amps?` (${hadAmp(k).t})`:''}${o.bottle&&o.bottle[0]?` · ${o.bottle[0]}`:''}`);
+  const rest=o.checks.filter((c,ix)=>!used.has(ix)&&c.lvl!=='info'), info=o.checks.filter((c,ix)=>!used.has(ix)&&c.lvl==='info');
+  if(rest.length||info.length){ L.push('อื่นๆ  :'); rest.concat(info).forEach(c=>L.push(`  ${ic[c.lvl]||'•'} ${c.txt}`)); }
+  if(S.usual||S.maxDose) L.push(`มาตรฐาน: ${[S.usual&&'usual '+S.usual,S.maxDose&&'max '+S.maxDose].filter(Boolean).join(' · ')}`);
+  L.push('ผู้ตรวจ ............................ (check2)');
   return L.join('\n'); }
 // วิธีคำนวณทีละขั้น (ให้ตรวจย้อนได้)
 function hadSteps(k,h,o,cu){ try{
@@ -489,7 +511,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.43.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.44.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

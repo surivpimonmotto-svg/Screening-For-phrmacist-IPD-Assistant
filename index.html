@@ -3743,7 +3743,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.44.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.44.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -4794,7 +4794,7 @@ function renderCrrt(){ const out=$('crOut'); if(!out) return;
       if(wt&&P0.ibw&&Math.abs(wt-P0.ibw)/P0.ibw>0.05) li('warn',`IBW ในใบสั่ง ${fmtN(wt)} kg ต่างจาก IBW คำนวณจากส่วนสูง ${$('ht').value} cm (${sex==='F'?'หญิง':'ชาย'}) = ${fmtN(Math.round(P0.ibw*10)/10)} kg — ตรวจน้ำหนัก/ส่วนสูง/เพศ`);
       if(adj){ const da=eff*(cf||1)/abw, dj=eff*(cf||1)/adj, r=x=>fmtN(Math.round(x*10)/10);
         li(dj<20?'warn':da<20?'warn':'ok',`ผู้ป่วยอ้วน${bmi!=null?` (BMI ${r(bmi)})`:''}: dose ที่ได้จริง ต่อน้ำหนักจริง ~${r(da)} · ต่อ AdjBW ~${r(dj)} ml/kg/hr${dj>=20&&da<20?' — ต่อ AdjBW อยู่ในเป้า แต่ต่อน้ำหนักจริงต่ำกว่า 20 (KDIGO ไม่ระบุน้ำหนักในผู้ป่วยอ้วน หลายแห่งใช้ AdjBW) — ยืนยันน้ำหนักที่ใช้กับแพทย์':dj<20?' — ต่ำกว่าเป้า 20–25 แม้คิดจาก AdjBW':' — อยู่ในเป้า 20–25'}`); }
-      const wUse=adj?null:(abw||wt); if(wUse){ const dd=eff*(cf||1)/wUse; if(dd<20) li('warn',`Dose ที่ได้จริง ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr (${abw?'น้ำหนักจริง':'IBW'}) ต่ำกว่า 20 — KDIGO แนะนำ delivered 20–25 ml/kg/hr (สั่ง 25–30) คิดจากน้ำหนักจริง`); else if(dd>35) li('info',`Dose ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr สูงกว่า 25–30 — ไม่ได้ประโยชน์เพิ่ม เสียยา/อิเล็กโทรไลต์และยาปฏิชีวนะถูกขจัดมากขึ้น`); else li('ok',`Dose ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr อยู่ในเป้าหมาย KDIGO (20–25 delivered)`); }
+      const wUse=adj?null:(abw||wt); if(wUse){ const dd=eff*(cf||1)/wUse; if(dd<20) li('warn',`Dose ที่ได้จริง ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr (${abw?'น้ำหนักจริง':'IBW'}) ต่ำกว่า 20 — KDIGO แนะนำ delivered 20–25 ml/kg/hr (สั่ง 25–30) คิดจากน้ำหนักจริง`); else if(dd>35) li(dd>40?'warn':'info',`Dose ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr สูงกว่า 25–30 — ไม่ได้ประโยชน์เพิ่ม (RENAL, ATN trials) เสียยา/อิเล็กโทรไลต์และยาปฏิชีวนะถูกขจัดมากขึ้น`); else li('ok',`Dose ~${fmtN(Math.round(dd*10)/10)} ml/kg/hr อยู่ในเป้าหมาย KDIGO (20–25 delivered)`); }
       if(!adj&&abw&&wt&&abw/wt>1.3) li('info',`น้ำหนักจริง ${fmtN(abw)} kg สูงกว่า IBW ${fmtN(wt)} kg มาก — dose ต่อ IBW ดูสูง แต่ต่อน้ำหนักจริงอาจต่ำ (KDIGO ใช้น้ำหนักจริง)`);
       if(qp){ const ff=(pre+post+uf)/(qp+pre); kv.push(['Filtration fraction',`(pre ${fmtN(pre)} + post ${fmtN(post)} + UF ${fmtN(uf)}) ÷ (Qp ${fmtN(Math.round(qp))} + pre ${fmtN(pre)}) = <b>${(ff*100).toFixed(1)}%</b> <span class="hint">(Qp = BFR ${fmtN(bfr)} ml/min × 60 × (1 − Hct ${fmtN(hct)}%))</span>`]);
         const lo=+($('cBfr').dataset.lo||0); if(lo&&lo<bfr){ const qpl=lo*60*(1-hct/100), ffl=(pre+post+uf)/(qpl+pre); li(ffl>0.2?'warn':'ok',`ใบสั่งระบุ BFR ${fmtN(lo)}–${fmtN(bfr)} ml/min — ที่ BFR ${fmtN(lo)} FF = ${(ffl*100).toFixed(1)}%${ffl>0.2?' > 20% (ควรรักษา BFR ด้านสูง)':''}`); }
@@ -4834,7 +4834,7 @@ function renderCrrt(){ const out=$('crOut'); if(!out) return;
   else if(totMl) li('info','เลือกสูตรน้ำยา (1–25) เพื่อคำนวณส่วนประกอบ');
   { const ca=crrtV('cCa'), ca24=crrtV('cCa24'), mg=crrtV('cMg'); const ex=[];
     if(ca24){ ex.push(`10% Calcium gluconate ${fmtN(ca24)} ml + 5% DW 100 ml IV drip 24 ชม. = <b>${Math.ceil(ca24/10-1e-9)}</b> amp (10 ml) = ${fmtN(Math.round(ca24*9.3))} mg elemental Ca (${fmtN(Math.round(ca24*0.465*10)/10)} mEq)`); }
-    if(ca){ const d=ca*hrs; ex.push(`10% Calcium gluconate ${fmtN(ca)} ml/hr × ${fmtN(hrs)} = ${fmtN(d)} ml = <b>${Math.ceil(d/10-1e-9)}</b> amp (10 ml)`); }
+    if(ca){ const d=ca*hrs; ex.push(`10% Calcium gluconate ${fmtN(ca)} ml/hr × ${fmtN(hrs)} = ${fmtN(d)} ml = <b>${Math.ceil(d/10-1e-9)}</b> amp (10 ml)`);  if(ca>=5&&!/citrate|ซิเตรต|acd-?a/i.test(($('crPaste')||{}).value||'')) li('warn',`10% Calcium gluconate ${fmtN(ca)} ml/hr = ${fmtN(ca*24)} ml/วัน (${Math.ceil(ca*24/10-1e-9)} amp · elemental Ca ${fmtN(Math.round(ca*24*9.3/1000*10)/10)} g/วัน) — อัตรา ml/hr แบบนี้ใช้คู่ citrate anticoagulation · ใบสั่งไม่มี citrate → ยืนยันกับแพทย์ว่าตั้งใจ ${fmtN(ca)} ml/hr หรือ ${fmtN(ca)} ml + 5% DW 100 ml drip 24 ชม. (${Math.ceil(ca/10-1e-9)} amp)`); }
     if(mg){ ex.push(`50% MgSO4 ${fmtN(mg)} ml + 5% DW 100 ml IV drip 24 ชม. = <b>${Math.ceil(mg/2-1e-9)}</b> amp (1 g/2 ml) = ${fmtN(mg*0.5)} g = ${fmtN(Math.round(mg*0.5*8.12*10)/10)} mEq Mg`); }
     if(ex.length) tbl+=`<h2 style="margin-top:14px">ยาอื่นในใบสั่ง</h2><ul style="margin:0;padding-left:18px">${ex.map(x=>`<li>${x}</li>`).join('')}</ul>`; }
   if(!totMl){ out.innerHTML='<div class="empty">กรอกน้ำหนัก + CRRT dose หรือ อัตราไหล (pre/post/dialysate)</div>'; return; }

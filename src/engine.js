@@ -621,7 +621,7 @@ function evalPed(d,row,D,F,pt,add,res){
   else add('ok',`เด็ก: ${cur} อยู่ในช่วง ${a}-${b}${p.zones?' — '+((p.zones.find(z=>per>=z[0]&&per<z[1])||[])[2]||''):''}`);
   if(p.max&&D*F>p.max*1.02) add('flag',`เกิน max ${p.max} mg/วัน`);
   if(p.maxKgDay&&D*F/bw>p.maxKgDay*1.05) add('flag',`เกิน max ${p.maxKgDay} mg/kg/วัน`);
-  if(mlPer&&!/drop/i.test(form[1])){const ml=D/mlPer; const q=Math.round(ml/1.25)*1.25; if(ml>=1.25&&Math.abs(ml-q)>0.15) add('info',`ปริมาตร ${r1(ml)} ml/ครั้ง — ตวงยาก ปัดเป็น ${r1(q)} ml (¼ ช้อนชา = 1.25 ml)`); }
+  if(mlPer&&!/drop/i.test(form[1])){const ml=D/mlPer; const q=Math.round(ml/1.25)*1.25; if(ml>=1.25&&Math.abs(ml-q)>0.15&&Math.abs(ml*2-Math.round(ml*2))>0.05) add('info',`ปริมาตร ${r1(ml)} ml/ครั้ง — ตวงยาก ปัดเป็น ${r1(q)} ml (¼ ช้อนชา = 1.25 ml)`); }
 }
 
 function warfDI(row,rows){ const out=[];

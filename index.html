@@ -2235,7 +2235,10 @@ function parseLine(raw){
     if(ratio&&['dopa','dobu'].includes(HADKEY[drug.id])&&+ratio[2]<=5){ const c=+ratio[1]/+ratio[2], r=rate?+(rate[1]||rate[2]):null, need=r?r*24:null;
       vol=dvol&&!dvolBad?+dvol[1]:(need?(need<=100?100:need<=750?250:1000):250); amt=Math.round(c*vol*100)/100; how='conc'; }
     else if(ratio){ amt=+ratio[1]; vol=+ratio[2]; how='ratio'; }
-    else { const t=[...L.matchAll(DOSE_RE)].filter(x=>!/^\s*$/.test(x[0])); const tk=t.length>=2?t[t.length-1]:t[0]; if(tk) amt=toUnit(+tk[1],tk[2],drug); if(dvol) vol=+dvol[1]; }
+    else { const t=[...L.matchAll(DOSE_RE)].filter(x=>!/^\s*$/.test(x[0])); const tk=t.length>=2?t[t.length-1]:t[0]; if(tk) amt=toUnit(+tk[1],tk[2],drug); if(dvol) vol=+dvol[1];
+      // "2 amp + D5W 250 ml" — ไม่มีขนาดยาในคำสั่งนอกจากความแรงในชื่อยา → จำนวน amp × ความแรงต่อ amp
+      const am=L.match(/(?<![\/\d.])(\d+(?:\.\d+)?)\s*(?:amps?|ampoules?|ampules?|vials?|หลอด)(?![a-z])/i);
+      if(am&&t.length<=1&&+am[1]>0){ const per=t[0]?toUnit(+t[0][1],t[0][2],drug):HAD[HADKEY[drug.id]].amp; if(per>0){ amt=+am[1]*per; how='amp'; } } }
     // KCl: จำนวนครั้ง/ขวดที่สั่ง เช่น "x 2 ครั้ง", "*2", "2 ขวด" — ไม่ระบุ = dose เดียว (นโยบาย HAD รพ.)
     let doses=null; if(HADKEY[drug.id]==='kcl'){ const dm=L.match(/[x×*]\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)?(?!\s*(?:\d|ml|cc|mg|meq|hr|h\b|ชม|amp))/i)||L.match(/(?:จำนวน|ให้|ต่อ|ทั้งหมด)\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)/i)||L.match(/(?<![\d.])(\d+)\s*(?:ขวด|ถุง|doses|bags)(?!ที่)/i); if(dm&&+dm[1]>0&&+dm[1]<=10) doses=+dm[1]; }
     row.had={doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};
@@ -3486,7 +3489,7 @@ $('hDrug').innerHTML=Object.entries(HAD).map(([k,h])=>`<option value="${k}">${h.
 const hadAmp=k=>{ const h=HAD[k]; if(!h.amps) return {v:h.amp,t:h.ampTxt}; const v=+$('hAmpSz').value||h.amp; return {v,t:(h.amps.find(a=>a[0]===v)||h.amps[0])[1]}; };
 function hadAmpSel(k,want){ const h=HAD[k], el=$('hAmpSz'); $('hAmpSzW').hidden=!h.amps; if(!h.amps){ el.innerHTML=''; return; } el.innerHTML=h.amps.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join(''); if(want&&h.amps.some(a=>a[0]===want)) el.value=want; }
 $('hInd').innerHTML=HEP_IND.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
-const HAD_EX={amio:[900,500,33],ntg:[50,250,6],propofol:[500,50,10],cisatra:[100,50,3],dexmed:[200,50,10],ne:[8,125,15],adr:[10,100,10],dopa:[250,250,10],dobu:[250,250,10],nica:[10,100,25],fenta:[500,100,5],kcl:[40,1000,80],mg:[20,460,25],hep:[10000,100,10]};
+const HAD_EX={amio:[900,500,33],ntg:[50,250,6],propofol:[500,50,10],cisatra:[100,50,3],dexmed:[200,100,8.5],ne:[8,125,15],adr:[10,100,10],dopa:[250,250,10],dobu:[250,250,10],nica:[10,100,25],fenta:[500,100,5],kcl:[40,1000,80],mg:[20,460,25],hep:[10000,100,10]};
 function loadHadEx(){const k=$('hDrug').value,e=HAD_EX[k]; $('hAmt').value=e[0];$('hVol').value=e[1];$('hRate').value=e[2];$('hAmp').value=+(e[0]/hadAmp(k).v).toFixed(2);}
 function hadNote(k,h,o,cu,V){
   const st=o.checks.some(c=>c.lvl==='flag')?'ต้อง consult':o.checks.some(c=>c.lvl==='warn')?'ทบทวน':'OK';
@@ -3746,7 +3749,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.44.4 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.45.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -6035,6 +6038,74 @@ function tpaCalc(){ const out=$('tOut'); if(!out) return; const pt=getPt(), bw=+
   $('tBw').addEventListener('input',tpaCalc); $('tInd').addEventListener('change',tpaCalc);
   ['bw','ageIn'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{mpCalc();tpaCalc();}); });
   mpCalc(); tpaCalc(); })();
+
+/* ---------- Dexmedetomidine — เกณฑ์ใบ DUE รพ.มหาสารคาม ----------
+   ข้อบ่งใช้ 1) sedation ลด agitation ในผู้ป่วยใส่ ventilator: เริ่ม 0.2 mcg/kg/h ปรับเพิ่ม 0.1 ทุก 30 นาที ช่วง 0.2–1.5 (ไม่มี loading)
+             2) sedation ในผู้ป่วยทำหัตถการ: loading 1 mcg/kg slow push นาน 10 นาที แล้ว 0.2–0.7 mcg/kg/h
+   ผสม: 2 mcg/ml (NSS/D5W 100 ml ดูดออก 2 ml + ยา 1 amp 200 mcg) · จำกัดน้ำใช้ 4 mcg/ml ได้ · ยาผสมแล้วใช้ได้ 24 ชม.
+   ปรับขนาด: ไตบกพร่องไม่ต้องปรับ · ตับบกพร่อง consider ลดทั้ง loading และ maintenance
+   ติดตาม: SBP <90 / HR <60 แจ้งแพทย์ · RASS ทุก 1 ชม. เป้า −2 ถึง +1 */
+const SRC_DEX='ใบประกอบการสั่งใช้ยา Dexmedetomidine (DUE) รพ.มหาสารคาม';
+Object.assign(HAD.dexmed,{rangeKgH:[0.2,1.5],max:1.5,maxConcMcg:4,
+  maxConcTxt:'ใบ DUE: มาตรฐาน 2 mcg/ml (200 mcg ใน 100 ml) · จำกัดน้ำได้ถึง 4 mcg/ml',
+  dil:'NSS หรือ D5W 100 ml ดูดออก 2 ml แล้วใส่ยา 1 amp (200 mcg) = 2 mcg/ml · จำกัดน้ำ 4 mcg/ml · ยาผสมแล้วใช้ได้ 24 ชม.',
+  note:'ventilator: เริ่ม 0.2 mcg/kg/h ปรับเพิ่ม 0.1 ทุก 30 นาที (0.2–1.5) ไม่ต้อง loading · หัตถการ: loading 1 mcg/kg slow push 10 นาที แล้ว 0.2–0.7 mcg/kg/h · SBP <90 / HR <60 แจ้งแพทย์ · RASS ทุก 1 ชม. เป้า −2 ถึง +1'});
+HAD_STD.dexmed={usual:'ventilator: เริ่ม 0.2 mcg/kg/h ปรับเพิ่ม 0.1 ทุก 30 นาที ช่วง 0.2–1.5 mcg/kg/h · หัตถการ: 0.2–0.7 mcg/kg/h (หลัง loading 1 mcg/kg ใน 10 นาที)',
+  maxDose:'1.5 mcg/kg/h',maxConc:'มาตรฐาน 2 mcg/ml · จำกัดน้ำ ≤4 mcg/ml',src:SRC_DEX};
+const DEX_TAB={doses:[0.2,0.4,0.6,0.8,1,1.2,1.5],wts:[30,40,50,60,70,80,90,100],conc:2};
+
+function dexBolus(raw,conc){
+  const s=raw.replace(/\d+(?:\.\d+)?\s*(?:ml|cc)\s*\/\s*(?:hr?|ชม|ชั่วโมง)/ig,' ');
+  const s2=s.replace(/(?:\+|in|ผสม(?:ใน)?)\s*(?:0\.9\s*%?\s*|5\s*%\s*)?(?:nss|ns|d5w|dw|d5|น้ำเกลือ)\s*\d+(?:\.\d+)?\s*(?:ml|cc)/ig,' ');
+  let m=s2.match(/(?:loading|load|bolus)\s*(?:dose)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(ml|cc|mcg)/i)
+      ||s2.match(/(\d+(?:\.\d+)?)\s*(ml|cc|mcg)\s*(?:iv\s*p?|ivp|ทาง\s*iv)?\s*(?:stat|push|bolus)/i);
+  if(!m) return null;
+  const v=+m[1], u=m[2].toLowerCase(), mcg=u==='mcg'?v:(conc>0?v*conc:null);
+  const t=s.match(/(?:in|over|นาน|ใน)\s*(\d+)\s*(?:min|นาที)/i);
+  return {txt:m[0].trim(),v,u,mcg,min:t?+t[1]:null};
+}
+
+evaluate=(orig=>function(row,pt,rows){
+  const r=orig(row,pt,rows);
+  if(row.drugId!=='dexmed') return r;
+  const add=(lvl,txt)=>r.items.push({lvl,txt});
+  const h=row.had||{}, conc=h.amt>0&&h.vol>0?h.amt/h.vol:null, bw=+pt.bw||null, rate=h.rate;
+  // 1) อัตราตรงกับคอลัมน์น้ำหนักอื่นในตาราง DUE
+  if(bw&&rate>0&&conc&&Math.abs(conc-DEX_TAB.conc)<0.01){
+    const hit=[]; DEX_TAB.doses.forEach(d=>DEX_TAB.wts.forEach(w=>{ if(Math.abs(d*w/DEX_TAB.conc-rate)<0.01) hit.push([d,w]); }));
+    const own=hit.some(([d,w])=>Math.abs(w-bw)<=5);
+    const kh=rate*conc/bw; if(hit.length&&!own&&(kh<0.2*0.98||kh>1.5*1.02)){ const [d,w]=hit[0];
+      add('warn',`ตาราง DUE: rate ${fmtN(rate)} ml/h ตรงกับช่อง ${d} mcg/kg/h ของคอลัมน์ ${w} kg แต่ผู้ป่วยหนัก ${fmtN(bw)} kg → ได้จริง ${fmtN(rate*conc/bw)} mcg/kg/h · ถ้าต้องการ ${d} mcg/kg/h ควรเป็น ${fmtN(Math.round(d*bw/conc*10)/10)} ml/h — ยืนยันน้ำหนักและอัตรากับแพทย์`); }
+  }
+  // 2) bolus / loading
+  const b=dexBolus(row.raw,conc);
+  if(b){
+    if(b.mcg==null) add('warn',`Bolus "${b.txt}": ไม่ทราบความเข้มข้น คำนวณ mcg ไม่ได้`);
+    else { const kg=bw?b.mcg/bw:null, base=`Bolus "${b.txt}" = ${fmtN(b.mcg)} mcg${kg!=null?` (${fmtN(kg)} mcg/kg)`:''}`;
+      if(kg!=null&&kg>1.05) add('flag',`${base} เกิน loading ตามใบ DUE (1 mcg/kg = ${fmtN(bw)} mcg)`);
+      else add('info',`${base} · ใบ DUE: loading 1 mcg/kg${bw?` (= ${fmtN(bw)} mcg)`:''} ใช้เฉพาะ sedation ทำหัตถการ — กรณีใส่ ventilator เริ่ม 0.2 mcg/kg/h ไม่ต้อง loading`);
+      if(!(b.min>=10)) add('warn',`Bolus: ใบ DUE กำหนด slow push นาน 10 นาที — คำสั่งไม่ระบุเวลา${b.min?`/ระบุ ${b.min} นาที`:''} ห้ามฉีดเร็ว (หัวใจเต้นช้า/ความดันต่ำ/ความดันสูงชั่วคราว)`); }
+  }
+  // 3) ปรับขนาด
+  const L=pt.lab||{}, mx=Math.max(L.ast||0,L.alt||0);
+  if(mx>120||L.tbil>3) add('warn',`ตับบกพร่อง (${mx?`AST/ALT ${L.ast??'–'}/${L.alt??'–'}`:''}${L.tbil>3?` T.bil ${L.tbil}`:''}) — ใบ DUE: consider ลดขนาดทั้ง loading และ maintenance`);
+  else add('ok','ไตบกพร่องไม่ต้องปรับขนาด · ตับบกพร่องเท่านั้นที่ consider ลดขนาด (ใบ DUE)');
+  if(L.lact>=4) add('warn',`Lactate ${L.lact} — ถ้าอยู่ในภาวะ shock/ได้ vasopressor ระวัง Dexmedetomidine ทำให้ความดันต่ำและหัวใจเต้นช้า ติดตาม BP/HR ใกล้ชิด`);
+  // 4) ติดตาม
+  add('info',`ติดตามตามใบ DUE: SBP <90 mmHg หรือ HR <60 bpm แจ้งแพทย์ · RASS อย่างน้อยทุก 1 ชม. เป้า −2 ถึง +1 · ยาผสมแล้วใช้ได้ 24 ชม. — ที่มา: ${SRC_DEX}`);
+  if(r.status!=='flag'&&r.items.some(i=>i.lvl==='flag')) r.status='flag';
+  else if(r.status==='ok'&&r.items.some(i=>i.lvl==='warn')) r.status='warn';
+  return r;
+})(evaluate);
+
+/* loading/bolus ที่เขียนเป็น mcg (เช่น "loading 85 mcg iv in 10 min then 8.5 ml/hr") ไม่ใช่ปริมาณยาในถุง → ตัดออกก่อนอ่าน HAD แล้วคืน raw เดิม */
+parseLine=(orig=>function(line){
+  if(typeof line!=='string'||!/dexmedetomidine|dexdor|precedex|hydex/i.test(line)) return orig.apply(this,arguments);
+  const cut=line.replace(/(?:loading|load|bolus)\s*(?:dose)?\s*[:=]?\s*\d+(?:\.\d+)?\s*mcg(?:\s*\/\s*kg)?[^,;]*?(?=then|แล้ว|ต่อด้วย|$)/i,' ')
+                .replace(/\d+(?:\.\d+)?\s*mcg\s*(?:iv\s*p?|ivp)?\s*(?:stat|push|bolus)[^,;]*?(?=then|แล้ว|ต่อด้วย|$)/i,' ');
+  if(cut===line) return orig.apply(this,arguments);
+  const r=orig.call(this,cut); if(r&&typeof r==='object') r.raw=line; return r;
+})(parseLine);
 
 /* ===== tbtab.js — แท็บ "ยา TB": ขนาด H R Z E ตามน้ำหนัก (ตาราง TB รพ.มค 10/4/2566 ตามแนวทาง TB 2564 — ใช้ข้อมูลเดียวกับ kb.js) · ปรับตามไต
    · ตรวจคำสั่งที่วาง (ใช้กฎหน้าคัดกรอง) · จำนวนเม็ดตามวันที่จ่าย · ข้อควรระวัง */

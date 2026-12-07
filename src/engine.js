@@ -252,7 +252,10 @@ function parseLine(raw){
     if(ratio&&['dopa','dobu'].includes(HADKEY[drug.id])&&+ratio[2]<=5){ const c=+ratio[1]/+ratio[2], r=rate?+(rate[1]||rate[2]):null, need=r?r*24:null;
       vol=dvol&&!dvolBad?+dvol[1]:(need?(need<=100?100:need<=750?250:1000):250); amt=Math.round(c*vol*100)/100; how='conc'; }
     else if(ratio){ amt=+ratio[1]; vol=+ratio[2]; how='ratio'; }
-    else { const t=[...L.matchAll(DOSE_RE)].filter(x=>!/^\s*$/.test(x[0])); const tk=t.length>=2?t[t.length-1]:t[0]; if(tk) amt=toUnit(+tk[1],tk[2],drug); if(dvol) vol=+dvol[1]; }
+    else { const t=[...L.matchAll(DOSE_RE)].filter(x=>!/^\s*$/.test(x[0])); const tk=t.length>=2?t[t.length-1]:t[0]; if(tk) amt=toUnit(+tk[1],tk[2],drug); if(dvol) vol=+dvol[1];
+      // "2 amp + D5W 250 ml" — ไม่มีขนาดยาในคำสั่งนอกจากความแรงในชื่อยา → จำนวน amp × ความแรงต่อ amp
+      const am=L.match(/(?<![\/\d.])(\d+(?:\.\d+)?)\s*(?:amps?|ampoules?|ampules?|vials?|หลอด)(?![a-z])/i);
+      if(am&&t.length<=1&&+am[1]>0){ const per=t[0]?toUnit(+t[0][1],t[0][2],drug):HAD[HADKEY[drug.id]].amp; if(per>0){ amt=+am[1]*per; how='amp'; } } }
     // KCl: จำนวนครั้ง/ขวดที่สั่ง เช่น "x 2 ครั้ง", "*2", "2 ขวด" — ไม่ระบุ = dose เดียว (นโยบาย HAD รพ.)
     let doses=null; if(HADKEY[drug.id]==='kcl'){ const dm=L.match(/[x×*]\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)?(?!\s*(?:\d|ml|cc|mg|meq|hr|h\b|ชม|amp))/i)||L.match(/(?:จำนวน|ให้|ต่อ|ทั้งหมด)\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)/i)||L.match(/(?<![\d.])(\d+)\s*(?:ขวด|ถุง|doses|bags)(?!ที่)/i); if(dm&&+dm[1]>0&&+dm[1]<=10) doses=+dm[1]; }
     row.had={doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};

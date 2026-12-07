@@ -46,14 +46,14 @@ evaluate=(orig=>function(row,pt,rows){
     const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null, mlPer=form&&form[3]==='ml'?form[2]:null, rg=(x,y)=>x===y?fmtN(x):`${fmtN(x)}–${fmtN(y)}`;
     const st=perKg>(p.kgHi||b)*1.1?'สูงเกินขนาดสูงสุด':perKg>b*1.1?'สูงกว่าช่วงปกติ':perKg<a*0.9?'ต่ำกว่าช่วงปกติ':'อยู่ในช่วง';
     const tb=pedTblRow(d.id,bw,raw);
-    const S=[`ขั้นตอนคำนวณ (${p.src||SRC_PED})`,
-     `① น้ำหนัก ${fmtN(bw)} kg${P.dw&&+P.dw!==+P.bw?' (น้ำหนักที่ใช้คำนวณ)':''}`,
-     `② ขนาดตามตาราง: ${rg(a,b)} ${lab}${p.note?' — '+p.note:''}`,
-     `③ ควรได้: ${rg(a,b)} × ${fmtN(bw)} = ${rg(Math.round(dayLo*10)/10,Math.round(dayHi*10)/10)} ${u}/วัน → ÷ ${fmtN(F)} ครั้ง = ${rg(Math.round(dayLo/F*10)/10,Math.round(dayHi/F*10)/10)} ${u}/ครั้ง${mlPer?` (${rg(Math.round(dayLo/F/mlPer*10)/10,Math.round(dayHi/F/mlPer*10)/10)} ml/ครั้ง)`:''}`,
-     `④ สั่ง: ${fmtN(r.D)} ${u} × ${fmtN(F)} ครั้ง = ${fmtN(r.T)} ${u}/วัน ÷ ${fmtN(bw)} kg = ${fmtN(Math.round(perKg*100)/100)} ${lab}`,
-     `⑤ ผล: ${st} (${rg(a,b)} ${lab})${p.max?` · สูงสุด ${fmtN(p.max)} ${u}/วัน`:''}`];
-    tb.forEach((x,j)=>S.push(`${j?'   ':'⑥ '}ตารางน้ำหนัก รพ. (${x.t.lab}): ${x.col} kg → ${x.v} ${x.t.u}/ครั้ง ${j?'':x.near}`.trimEnd()));
-    if(mlPer) S.push(`${tb.length?'⑦':'⑥'} ปริมาตรที่สั่ง: ${fmtN(r.D)} ${u} ÷ ${fmtN(mlPer)} ${u}/ml = ${fmtN(Math.round(r.D/mlPer*100)/100)} ml/ครั้ง`);
+    const conc=mlPer?`${fmtN(mlPer)} ${u}/ml`:'', fName=form?form[1]:'', ml=mlPer?Math.round(r.D/mlPer*100)/100:null, ok=st==='อยู่ในช่วง';
+    const S=[`ผลิตภัณฑ์ : ${fName||'–'}${mlPer&&!new RegExp(fmtN(mlPer)+'\\s*mg\\s*/\\s*ml','i').test(fName)?` = ${conc}`:''}`,
+     `คำนวณ    : ${mlPer?`${fmtN(ml)} ml × ${conc} = `:''}${fmtN(r.D)} ${u}/ครั้ง × ${fmtN(F)} ครั้ง/วัน = ${fmtN(r.T)} ${u}/วัน ÷ ${fmtN(bw)} kg${P.dw&&+P.dw!==+P.bw?' (น้ำหนักที่ใช้คำนวณ)':''} = ${fmtN(Math.round(perKg*100)/100)} ${lab}`,
+     `ขนาดแนะนำ : ${rg(a,b)} ${lab} × ${fmtN(bw)} kg = ${rg(Math.round(dayLo*10)/10,Math.round(dayHi*10)/10)} ${u}/วัน${F>1?` = ${rg(Math.round(dayLo/F*10)/10,Math.round(dayHi/F*10)/10)} ${u}/ครั้ง`:''}${mlPer?` (${rg(Math.round(dayLo/F/mlPer*10)/10,Math.round(dayHi/F/mlPer*10)/10)} ml/ครั้ง)`:''}${p.max?` · สูงสุด ${fmtN(p.max)} ${u}/วัน`:''}${p.note?` · ${p.note}`:''}`,
+     `ผล       : ${ok?'✓ เหมาะสม':'✗ ไม่เหมาะสม เพราะ'} ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (${rg(a,b)} ${lab})`,
+     `อ้างอิง   : ${p.src||SRC_PED}`];
+    tb.forEach((x,j)=>S.splice(S.length-1,0,`ตาราง รพ.  : ${x.t.lab} ${x.col} kg → ${x.v} ${x.t.u}/ครั้ง ${j?'':x.near}`.trimEnd()));
+    r.items=r.items.filter(i=>!/^เด็ก:\s*[\d.,]+\s*mg\/kg\/(วัน|ครั้ง)\s*อยู่ในช่วง/.test(i.txt));
     add('info',S.join('\n'),true); }
   if(guess){ r.items=r.items.filter(i=>!/ไม่มี CrCl|ไม่มี eGFR/.test(i.txt)); add('info','ไม่มีอายุผู้ป่วย — คำสั่งเป็นยาน้ำ/ระบุ mg/kg จึงตรวจแบบผู้ป่วยเด็กตามตารางยาเด็ก รพ. (ไม่ใช้ CrCl) · กรอกอายุเพื่อยืนยัน',true); }
  }catch(e){ console.warn(e); } return r; })(evaluate);

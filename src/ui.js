@@ -141,7 +141,10 @@ function buildNote(evs,pt){
     const rec=e.sugg&&(e.sugg.rx||e.sugg.txt)?`${e.sugg.where?e.sugg.where.replace(/\s+/g,' ')+': ':''}${e.sugg.rx||e.sugg.txt}`:'';
     const alt=e.items.some(m=>/^ประวัติแพ้/.test(m.txt)&&m.lvl!=='info')&&typeof xaAlt==='function'?xaAlt($('allergy').value,nm+' '+r.raw):null;
     const rl=relLabs(r,pt).filter(x=>x.v!=null).map(x=>`${x.name} ${fmtN(x.v)}${x.st==='low'?' (ต่ำ)':x.st==='high'?' (สูง)':''}${x.corr!=null?` corrected ${fmtN(Math.round(x.corr*100)/100)}`:''} [${x.lo}–${x.hi}]`).join(' · ');
-    const P={nm,req,lvl:e.status,raw:r.raw,dose,why,rec,lab:rl,src:d&&d.src?d.src:'',alt:alt&&alt.txt}; noteRenal(P,e,r,d,pt,u); probs.push(P); });
+    const P={nm,req,lvl:e.status,raw:r.raw,dose,why,rec,lab:rl,src:d&&d.src?d.src:'',alt:alt&&alt.txt}; noteRenal(P,e,r,d,pt,u);
+    { const pb=e.items.find(m=>/^ผลิตภัณฑ์ :/.test(m.txt)); if(pb){ const ls=pb.txt.split('\n'), ref=ls.find(l=>/^อ้างอิง/.test(l)); P.ped=ls.filter(l=>!/^อ้างอิง/.test(l)); if(ref) P.src=ref.replace(/^อ้างอิง\s*:\s*/,''); P.dose=''; P.ptx='';
+      P.why=P.why.filter(w=>w!==pb.txt&&!/^Azithromycin ขนาดรวมต่อคอร์ส/.test(w)); if(P.ped.some(l=>/ควรเป็น/.test(l))) P.rec=''; } }
+    probs.push(P); });
   // แจ้งเพื่อทราบ: ประวัติแพ้ยาที่ประเมินแล้วใช้ได้ (แพ้ข้ามต่ำ)
   const infos=[]; rows.forEach((r,i)=>{ const e=evs[i]; const al=e.items.filter(m=>m.lvl==='info'&&/^ประวัติแพ้/.test(m.txt)); if(!al.length||['flag'].includes(e.status)) return;
     const d=e.drug, mm=e.master, nm=d?d.name:mm?mm[1]:r.raw.slice(0,50);
@@ -151,7 +154,7 @@ function buildNote(evs,pt){
   const ask=probs.some(p=>p.lvl==='flag')?'จึงเรียนมาเพื่อโปรดพิจารณาปรับขนาด/ทบทวนคำสั่งใช้ยาตามข้อเสนอข้างต้น':probs.some(p=>p.lvl==='warn')?'จึงเรียนมาเพื่อโปรด confirm คำสั่งใช้ยาดังกล่าว':infos.length?'จึงเรียนมาเพื่อโปรดทราบ':'ทุกรายการผ่านเกณฑ์ในฐานกฎ';
   const LN='━'.repeat(34);
   const T=[LN,'ใบปรึกษาแพทย์เรื่องการใช้ยา (Pharmacist Consult)',`${ward?'หอผู้ป่วย '+ward+' · ':''}วันที่ ${dt}`,LN,'','■ ข้อมูลผู้ป่วย',...ptl.map(x=>'  • '+x),'',`■ ปัญหาที่พบ (${probs.length} รายการ)`];
-  probs.forEach((p,i)=>{ T.push('',`${i+1}) ${p.nm} — ${p.req}`); T.push(`   คำสั่งยา   : ${p.raw}`); if(p.dose) T.push(`   ขนาดที่สั่ง : ${p.dose}`); if(p.lab) T.push(`   Lab        : ${p.lab}`);
+  probs.forEach((p,i)=>{ T.push('',`${i+1}) ${p.nm} — ${p.req}`); T.push(`   คำสั่งยา   : ${p.raw}`); if(p.ped) p.ped.forEach(l=>T.push('   '+l)); if(p.dose) T.push(`   ขนาดที่สั่ง : ${p.dose}`); if(p.lab) T.push(`   Lab        : ${p.lab}`);
     if(p.ptx) T.push(`   ข้อมูลผู้ป่วย: ${p.ptx}`); p.why.forEach((w,j)=>T.push(`   ${j?'            ':'เหตุผล     : '}${w}`)); if(p.rec) T.push(`   ข้อเสนอ    : ${p.rec}`); if(p.mon) T.push(`                ${p.mon}`); if(p.alt) T.push(`   ทางเลือก   : ${p.alt}`); if(p.src) T.push(`   อ้างอิง     : ${p.src}`); });
   if(!probs.length) T.push(infos.length?'  ไม่พบปัญหาขนาดยา':'  ทุกรายการผ่านเกณฑ์ในฐานกฎ');
   if(infos.length){ T.push('',`■ แจ้งเพื่อทราบ — ประวัติแพ้ยา (${infos.length} รายการ)`);
@@ -511,7 +514,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.44.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.44.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

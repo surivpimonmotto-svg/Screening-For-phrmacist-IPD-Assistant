@@ -20,6 +20,9 @@ function lpRender(){ const out=$('lpOut'); if(!out) return; if(!lpRows.length){ 
     const main=its.filter(it=>it.lvl!=='info'), info=its.filter(it=>it.lvl==='info');
     const st=main.some(x=>x.lvl==='flag')?'flag':main.some(x=>x.lvl==='warn')?'warn':main.some(x=>x.lvl==='ok')?'ok':(e.status==='flag'||e.status==='warn'?'none':e.status||'none');
     const freq=c.prn?'PRN '+c.label:(typeof llFreqTh==='function'&&c.F?llFreqTh(c.F,false):c.label), sig=(r.raw.match(/(?:รับประทาน|ทาน|กิน|หยด|ป้อน|ให้)[^\n]*/)||[''])[0];
+    const blk=(its.find(it=>/^ผล\s+:/m.test(it.txt))||{}).txt||'', bl=k=>((blk.match(new RegExp('^'+k+'\\s*:\\s*(.+)$','m'))||[])[1]||'').trim();
+    const crs=bl('คอร์ส').split(' · ')[0].replace(/^(\d+(?:\.\d+)?\s*วัน)\s*→\s*/,'คอร์ส $1 '), why=[bl('ผล'),crs].filter(Boolean), calcL=bl('คำนวณ');
+    const nm=c.x?c.x.name:(sig?r.raw.replace(sig,''):r.raw).trim().slice(0,60), cpTxt=[`${nm} ${sig||''}`.trim(),calcL&&`คำนวณ: ${calcL}`,why.length&&`ผล: ${why.join(' · ')}`].filter(Boolean).join('\n');
     const L=[]; L.push(['คำสั่ง',esc(sig||r.raw)]);
     if(r._lpMulti) L.push(['หมายเหตุ',`<span class="hint">ไม่ระบุความแรง — ใช้ ${esc(c.x.name)} (มี ${r._lpMulti.length} ขนาด: ${esc(r._lpMulti.join(' / '))})</span>`]);
     L.push(['ความแรง',c.conc?(u==='mg'&&c.conc<0.1?`${fmtN(r1(c.conc*1000))} mcg/ml`:`${fmtN(c.conc)} ${esc(u)}/ml`):'<span class="hint">ไม่ทราบความแรง — เลือกยาในเครื่องคำนวณด้านล่าง</span>']);
@@ -32,9 +35,10 @@ function lpRender(){ const out=$('lpOut'); if(!out) return; if(!lpRows.length){ 
       <dl class="lpc-dl">${L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${main.length?`<div class="lpc-k">ผลตรวจ</div><ul class="lpc-ul">${main.map(it=>`<li>${ICON[it.lvl]||'•'} ${esc(it.txt)}</li>`).join('')}</ul>`:''}
       ${info.length?`<details class="lpc-more"><summary>ข้อมูลเพิ่มเติม (${info.length})</summary><ul class="lpc-ul">${info.map(it=>`<li>${ICON.info} ${esc(it.txt)}</li>`).join('')}</ul></details>`:''}
-      <div class="lpc-f"><span class="lpc-s ${st}">สรุป: ${sumTxt[st]||'—'}</span><span style="margin-left:auto;white-space:nowrap"><button type="button" class="btn sm" data-lpl="${i}" ${c.x?'':'disabled'}>คำนวณละเอียด</button> <button type="button" class="btn sm" data-lpa="${i}" ${c.ml!=null?'':'disabled'}>+ แผ่นพับ</button></span></div></div>`; });
+      <div class="lpc-f"><span class="lpc-s ${st}">สรุป: ${why.length?why.map(esc).join(' · '):sumTxt[st]||'—'}</span><span style="margin-left:auto;white-space:nowrap"><button type="button" class="btn sm" data-lpc="${i}" data-txt="${esc(cpTxt)}">📋 คัดลอก</button> <button type="button" class="btn sm" data-lpl="${i}" ${c.x?'':'disabled'}>คำนวณละเอียด</button> <button type="button" class="btn sm" data-lpa="${i}" ${c.ml!=null?'':'disabled'}>+ แผ่นพับ</button></span></div></div>`; });
   out.innerHTML=(ptNotes.size?`<div class="lpc-pt">⚠️ ข้อมูลผู้ป่วย: ${[...ptNotes].map(esc).join(' · ')}</div>`:'')+cards.join('')+
    `<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn sm pri" id="lpAll">+ เพิ่มทุกรายการลงแผ่นพับ</button><span class="toast" id="lpMsg"></span></div>`;
+  out.querySelectorAll('[data-lpc]').forEach(b=>b.onclick=()=>{ const t=b.dataset.txt; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>cpMsg($('lpMsg'),'คัดลอกแล้ว — วางใน Note ได้เลย'),()=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); cpMsg($('lpMsg'),'คัดลอกแล้ว'); }); });
   out.querySelectorAll('[data-lpl]').forEach(b=>b.onclick=()=>lpLoad(lpRows[+b.dataset.lpl]));
   out.querySelectorAll('[data-lpa]').forEach(b=>b.onclick=()=>{ lpAdd(lpRows[+b.dataset.lpa]); cpMsg($('lpMsg'),'เพิ่มลงแผ่นพับแล้ว'); });
   $('lpAll').onclick=()=>{ let n=0; lpRows.forEach(r=>{ if(lpAdd(r)) n++; }); cpMsg($('lpMsg'),`เพิ่ม ${n} รายการลงแผ่นพับ`); const el=$('llOut'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }; }

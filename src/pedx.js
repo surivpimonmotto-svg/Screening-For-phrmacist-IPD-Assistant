@@ -50,7 +50,7 @@ evaluate=(orig=>function(row,pt,rows){
     const S=[`ผลิตภัณฑ์ : ${fName||'–'}${mlPer&&!new RegExp(fmtN(mlPer)+'\\s*mg\\s*/\\s*ml','i').test(fName)?` = ${conc}`:''}`,
      `คำนวณ    : ${mlPer?`${fmtN(ml)} ml × ${conc} = `:''}${fmtN(r.D)} ${u}/ครั้ง × ${fmtN(F)} ครั้ง/วัน = ${fmtN(r.T)} ${u}/วัน ÷ ${fmtN(bw)} kg${P.dw&&+P.dw!==+P.bw?' (น้ำหนักที่ใช้คำนวณ)':''} = ${fmtN(Math.round(perKg*100)/100)} ${lab}`,
      `ขนาดแนะนำ : ${rg(a,b)} ${lab} × ${fmtN(bw)} kg = ${rg(Math.round(dayLo*10)/10,Math.round(dayHi*10)/10)} ${u}/วัน${F>1?` = ${rg(Math.round(dayLo/F*10)/10,Math.round(dayHi/F*10)/10)} ${u}/ครั้ง`:''}${mlPer?` (${rg(Math.round(dayLo/F/mlPer*10)/10,Math.round(dayHi/F/mlPer*10)/10)} ml/ครั้ง)`:''}${p.max?` · สูงสุด ${fmtN(p.max)} ${u}/วัน`:''}${p.note?` · ${p.note}`:''}`,
-     `ผล       : ${ok?'✓ เหมาะสม':'✗ ไม่เหมาะสม เพราะ'} ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (${rg(a,b)} ${lab})`,
+     `ผล       : ${ok?`✓ เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} อยู่ในช่วงขนาดแนะนำ ${rg(a,b)} ${lab}`:`✗ ไม่เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (${rg(a,b)} ${lab})`}`,
      `อ้างอิง   : ${p.src||SRC_PED}`];
     tb.forEach((x,j)=>S.splice(S.length-1,0,`ตาราง รพ.  : ${x.t.lab} ${x.col} kg → ${x.v} ${x.t.u}/ครั้ง ${j?'':x.near}`.trimEnd()));
     r.items=r.items.filter(i=>!/^เด็ก:\s*[\d.,]+\s*mg\/kg\/(วัน|ครั้ง)\s*อยู่ในช่วง/.test(i.txt));

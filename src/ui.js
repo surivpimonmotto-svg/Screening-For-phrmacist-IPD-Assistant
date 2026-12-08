@@ -514,7 +514,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.45.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.45.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -648,6 +648,7 @@ function tlAddRow(pre={}){ const id=++tlId; const r={id,order:'',name:'',dose:''
     <label class="f">ขนาดต่อครั้ง<input data-k="dose" placeholder="2 g"></label>
     <label class="f">จ่ายต่อครั้ง<input data-k="units" type="number" step="any" inputmode="decimal"></label>
     <label class="f">หน่วยจ่าย<input data-k="ulab" placeholder="vial / amp / เม็ด"></label>
+    <label class="f">ml ต่อขวด (ยาน้ำ)<input data-k="bottle" type="number" step="any" inputmode="decimal" placeholder="เช่น 60"></label>
     <label class="f">ทุกกี่ชั่วโมง (q h)<input data-k="tau" type="number" step="any" inputmode="decimal"></label>
     <label class="f">วันเริ่ม (dose แรก)<input data-k="sd" placeholder="5/10/2569"></label>
     <label class="f">เวลา dose แรก<input data-k="st" placeholder="08:00"></label>
@@ -657,7 +658,8 @@ function tlAddRow(pre={}){ const id=++tlId; const r={id,order:'',name:'',dose:''
     <label class="f" data-show="u">เวลา<input data-k="ut" placeholder="20:00"></label>
    </div><div class="tlres" data-res></div>`;
   $('tlRows').appendChild(el);
-  el.querySelectorAll('[data-k]').forEach(i=>{i.value=r[i.dataset.k]??''; i.addEventListener('input',()=>{r[i.dataset.k]=i.value; if(i.dataset.k==='order') tlFromOrder(r,el); renderTl();}); i.addEventListener('change',()=>{r[i.dataset.k]=i.value;renderTl();});});
+  el.querySelectorAll('[data-k]').forEach(i=>{i.value=r[i.dataset.k]??''; i.addEventListener('input',()=>{r[i.dataset.k]=i.value; if(i.dataset.k==='order') tlFromOrder(r,el); renderTl();});
+   if(i.dataset.k==='order') i.addEventListener('paste',e=>{ const t=(e.clipboardData||window.clipboardData).getData('text'); if(!t||!/\n/.test(t.trim())) return; e.preventDefault(); const ls=joinLines(t.split(/\n/)).map(parseLine).filter(Boolean); if(ls.length<=1){ i.value=t.replace(/\s*\n\s*/g,' ').trim(); i.dispatchEvent(new Event('input')); return; } i.value=ls[0].raw.replace(/\s+/g,' '); i.dispatchEvent(new Event('input')); tlPull(ls.slice(1)); }); i.addEventListener('change',()=>{r[i.dataset.k]=i.value;renderTl();});});
   el.querySelector('[data-del]').onclick=()=>{TL.splice(TL.indexOf(r),1);el.remove();renderTl();};
   renderTl(); }
 function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parseLine(L); if(!p) return;
@@ -665,16 +667,22 @@ function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parse
   const set=(k,v)=>{ if(v==null||v==='') return; r[k]=v; const i=el.querySelector(`[data-k="${k}"]`); if(i) i.value=v; };
   set('name',d?d.name:mm?mm[1]:L.split(/\s+/).slice(0,3).join(' '));
   if(p.F) set('tau',+(24/p.F).toFixed(2));
-  const D=d?rowDose(p,d,getPt()):null, unitLab=mm?mm[3]:'';
+  const D=d?rowDose(p,d,getPt()):null, unitLab=mm?(/^vial$/i.test(mm[3])?'ขวด (vial)':mm[3]):'';
   if(D!=null){ set('dose',`${fmtN(D)} ${d.unit||'mg'}`); const st=p.strength||(mm&&mm[7]&&mm[7][0]==='u'?mm[7][1]:null);
     if(st){ const u=D/st; set('units',/vial|amp|ขวด/i.test(unitLab)?Math.ceil(u-1e-9):+u.toFixed(2)); } }
-  else if(p.doseUnit==='unit') set('units',p.doseVal);
-  if(p.doseUnit==='ml'&&p.doseVal){ set('units',p.doseVal); set('ulab','ml'); const bm=(mm?mm[1]:L).match(/[-(]\s*(\d+)\s*ML\)?/i); r.bottle=bm?+bm[1]:null; }
-  else { r.bottle=null; if(unitLab) set('ulab',unitLab); }
+  if(p.doseUnit==='unit'&&p.doseVal>0&&!/vial|amp|ขวด/i.test(unitLab)) set('units',p.doseVal);
+  if(p.doseUnit==='ml'&&p.doseVal){ set('units',p.doseVal); set('ulab','ml'); const bm=(mm?mm[1]:L).match(/[-(]\s*(\d+)\s*ML\)?/i); let bt=bm?+bm[1]:null; if(!bt&&typeof lpFind==='function'){ try{ const x=lpFind(p); if(x&&+x.bottle>0) bt=+x.bottle; }catch(_){} } if(bt) set('bottle',bt); }
+  else { if(unitLab) set('ulab',unitLab); }
   const dm=L.match(/(?:start|เริ่ม|st\.?)\s*:?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})(?:\s*(?:เวลา)?\s*(\d{1,2}[:.]\d{2}))?/i)||L.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s*(\d{1,2}[:.]\d{2}))?/);
   if(dm){ set('sd',dm[1]); if(dm[2]) set('st',dm[2].replace('.',':')); }
   const nm=L.match(/(?:จนครบ|ให้ครบ|ครบ|ต่ออีก|ต่อ|อีก|x|×|for)\s*(\d+)\s*(?:วัน|days?|d\b)/i); if(nm){ set('n',nm[1]); set('mode',/ครบ/.test(nm[0])?'total':/ต่อ|อีก/.test(nm[0])?'more':'total'); r.det=nm[0]; } else r.det=null;
 }
+/* ดึงใบสั่งจากหน้าแรก → 1 แถวต่อยา (ข้ามรายการที่มีอยู่แล้ว · ลบแถวว่าง) */
+function tlPull(rs){ let n=0;
+  TL.filter(r=>!String(r.order||'').trim()&&!String(r.name||'').trim()).forEach(r=>{ const el=$('tl'+r.id); if(el) el.remove(); TL.splice(TL.indexOf(r),1); });
+  (rs||[]).forEach(x=>{ const raw=x.raw.replace(/\s+/g,' ').trim(); if(!raw||TL.some(r=>String(r.order).replace(/\s+/g,' ').trim()===raw)) return;
+    tlAddRow({order:raw}); const r=TL[TL.length-1], el=$('tl'+r.id); el.querySelector('[data-k="order"]').value=raw; tlFromOrder(r,el); n++; });
+  if(!TL.length) tlAddRow(); renderTl(); return n; }
 function tlCalc(r,asof){ const s=tlDate(r.sd,r.st), tau=+r.tau, N=+r.n; if(!s||!(tau>0)) return {err:'กรอกวันเริ่มและความถี่'};
   const H=3600e3, t=k=>new Date(s.getTime()+k*tau*H); let end=null, total=null;
   if(r.mode==='total'){ if(!(N>0)) return {err:'กรอกจำนวนวัน'}; end=new Date(s.getTime()+N*24*H); total=Math.ceil(N*24/tau-1e-9); }
@@ -694,10 +702,10 @@ function renderTl(){
     if(c.err){ box.innerHTML=`<span class="hint">${esc(c.err)}</span>`; continue; }
     const ul=r.ulab||'หน่วย', nm=r.name||'ยา';
     box.innerHTML=`ทั้งคอร์ส <b>${c.total}</b> ครั้ง (${tlFmt(c.s)} → ${tlFmt(c.last)}) · ให้แล้ว <b>${c.given}</b> ครั้ง${asof?` (ก่อน ${tlFmt(asof)})`:''}<br>
-      <span style="font-size:1.05rem">ต้องจ่ายต่อ <b style="font-size:1.25rem;color:var(--accent)">${c.rem}</b> ครั้ง ≈ ${fmtN(c.days)} วัน${r.units?` = <b style="font-size:1.25rem;color:var(--accent)">${fmtN(c.units)}</b> ${esc(ul)}${r.bottle&&/^ml$/i.test(ul)?` (ขวด ${r.bottle} ml = <b>${Math.ceil(c.units/r.bottle-1e-9)}</b> ขวด)`:''}`:''}</span>
+      <span style="font-size:1.05rem">ต้องจ่ายต่อ <b style="font-size:1.25rem;color:var(--accent)">${c.rem}</b> ครั้ง ≈ ${fmtN(c.days)} วัน${r.units?` = <b style="font-size:1.25rem;color:var(--accent)">${fmtN(c.units)}</b> ${esc(ul)}${+r.bottle>0&&/^ml$/i.test(ul)?` → <b style="font-size:1.25rem;color:var(--accent)">${Math.ceil(c.units/r.bottle-1e-9)}</b> ขวด (ขวดละ ${fmtN(+r.bottle)} ml)`:/^ml$/i.test(ul)?' <span class="hint">(ใส่ ml ต่อขวด เพื่อคำนวณจำนวนขวด)</span>':''}`:''}</span>
       ${c.rem?`<br>dose ถัดไป ${tlFmt(c.first)} · dose สุดท้าย ${tlFmt(c.last)}`:'<br>ครบคอร์สแล้ว ไม่ต้องจ่ายต่อ'}
       ${(r.mode==='total'||r.mode==='more')?(()=>{const o=tlCalc({...r,mode:r.mode==='total'?'more':'total'},asof); return o.err?'':`<div class="hint" style="margin-top:4px">${r.det?`อ่านจากคำสั่ง "${esc(r.det)}" → ${r.mode==='total'?'ครบ N วันนับจากวันเริ่ม':'ต่ออีก N วันนับจากวันนี้'} · `:''}ถ้าแพทย์หมายถึง${r.mode==='total'?`ต่ออีก ${r.n} วันนับจากวันนี้`:`ครบ ${r.n} วันนับจากวันเริ่ม`} จะต้องจ่าย ${o.rem} ครั้ง${r.units?` = ${fmtN(o.units)} ${esc(ul)}`:''} (สิ้นสุด ${tlFmt(o.last)}) — ถ้าคำสั่งไม่ชัด ยืนยันกับแพทย์</div>`;})():''}`;
-    notes.push(`${nm}${r.dose?' '+r.dose:''} q${fmtN(c.tau)}h เริ่ม ${tlFmt(c.s)} ${r.mode==='more'?`ต่ออีก ${r.n} วัน`:r.mode==='doses'?`ครบ ${r.n} ครั้ง`:r.mode==='until'?'ให้ถึง':`ครบ ${r.n} วัน`} สิ้นสุด ${tlFmt(c.last)} · ให้แล้ว ${c.given} ครั้ง · เหลือ ${c.rem} ครั้ง${c.rem?` (${tlFmt(c.first)} – ${tlFmt(c.last)})`:''}${r.units?` → จ่าย ${fmtN(c.units)} ${ul}${r.bottle&&/^ml$/i.test(ul)?` (${Math.ceil(c.units/r.bottle-1e-9)} ขวด ${r.bottle} ml)`:''}`:''}`);
+    notes.push(`${nm}${r.dose?' '+r.dose:''} q${fmtN(c.tau)}h เริ่ม ${tlFmt(c.s)} ${r.mode==='more'?`ต่ออีก ${r.n} วัน`:r.mode==='doses'?`ครบ ${r.n} ครั้ง`:r.mode==='until'?'ให้ถึง':`ครบ ${r.n} วัน`} สิ้นสุด ${tlFmt(c.last)} · ให้แล้ว ${c.given} ครั้ง · เหลือ ${c.rem} ครั้ง${c.rem?` (${tlFmt(c.first)} – ${tlFmt(c.last)})`:''}${r.units?` → จ่าย ${fmtN(c.units)} ${ul}${+r.bottle>0&&/^ml$/i.test(ul)?` = ${Math.ceil(c.units/r.bottle-1e-9)} ขวด (ขวดละ ${fmtN(+r.bottle)} ml)`:''}`:''}`);
     bars.push({nm,c}); }
   $('tlNote').value=notes.join('\n');
   if(!bars.length){$('tlChart').innerHTML='<div class="empty">เพิ่มรายการยาเพื่อดู timeline</div>';return}

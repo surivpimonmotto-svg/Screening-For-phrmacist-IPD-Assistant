@@ -19,6 +19,7 @@ const PF_LINK={
  dtl:{to:'dtPaste',f:null,run:null,clr:null,auto:false,g:'ทุกรายการ (กด "เพิ่มจากคำสั่ง")'},
  mr:{to:'mrB',f:null,run:null,clr:'mrClr',auto:false,g:'ยาระหว่างนอน รพ. (ช่อง ③)'},
  crrt:{to:'crPaste',f:r=>/pot\.?\s*chlor|\bkcl\b|mag\.?\s*sulf|mgso4|calcium\s*gluc|ca\s*gluc|crrt|cvvh/i.test(r.raw),run:()=>$('crRead').click(),clr:'crClr',g:'KCl / MgSO4 / Ca gluconate'},
+ tl:{to:null,f:null,run:()=>tlPull(pfRows('tl')),clr:()=>{ TL.slice().forEach(r=>{ const el=$('tl'+r.id); if(el) el.remove(); }); TL.length=0; tlAddRow(); },g:'ทุกรายการ'},
  pk:{to:null,f:r=>/vancomycin|vancocin|colisti|colomycin|polymyxin\s*e/i.test(r.raw+' '+((masterOf(r)||[])[1]||'')),run:pfPk,clr:()=>{ ['vDose','vTau','vTau2'].forEach(id=>$(id).value=''); PK_SHOW.v=PK_SHOW.c=true; renderPk(); },g:'Vancomycin / Colistin'},
 };
 var PK_SHOW={v:true,c:true}, PF_SIG={};

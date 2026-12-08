@@ -3749,7 +3749,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.45.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.45.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -3897,9 +3897,12 @@ function tlAddRow(pre={}){ const id=++tlId; const r={id,order:'',name:'',dose:''
    if(i.dataset.k==='order') i.addEventListener('paste',e=>{ const t=(e.clipboardData||window.clipboardData).getData('text'); if(!t||!/\n/.test(t.trim())) return; e.preventDefault(); const ls=joinLines(t.split(/\n/)).map(parseLine).filter(Boolean); if(ls.length<=1){ i.value=t.replace(/\s*\n\s*/g,' ').trim(); i.dispatchEvent(new Event('input')); return; } i.value=ls[0].raw.replace(/\s+/g,' '); i.dispatchEvent(new Event('input')); tlPull(ls.slice(1)); }); i.addEventListener('change',()=>{r[i.dataset.k]=i.value;renderTl();});});
   el.querySelector('[data-del]').onclick=()=>{TL.splice(TL.indexOf(r),1);el.remove();renderTl();};
   renderTl(); }
-function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parseLine(L); if(!p) return;
+const TL_MON={มค:1,กพ:2,มีค:3,เมย:4,พค:5,มิย:6,กค:7,สค:8,กย:9,ตค:10,พย:11,ธค:12};
+// "7 ธ.ค.69" / "7 ธค 2569" → "7/12/69"
+function tlThDate(L){ return L.replace(/(\d{1,2})\s*(ม\.?\s*ค|ก\.?\s*พ|มี\.?\s*ค|เม\.?\s*ย|พ\.?\s*ค|มิ\.?\s*ย|ก\.?\s*ค|ส\.?\s*ค|ก\.?\s*ย|ต\.?\s*ค|พ\.?\s*ย|ธ\.?\s*ค)\.?\s*(\d{2,4})(?!\d)/g,(m,d,mo,y)=>{ const n=TL_MON[mo.replace(/[\s.]/g,'')]; return n?`${d}/${n}/${y}`:m; }); }
+function tlFromOrder(r,el){ const L=tlThDate(r.order||''); if(!L.trim()) return; const p=parseLine(r.order); if(!p) return;
   const mm=masterOf(p), d=KB.find(x=>x.id===p.drugId);
-  const set=(k,v)=>{ if(v==null||v==='') return; r[k]=v; const i=el.querySelector(`[data-k="${k}"]`); if(i) i.value=v; };
+  const set=(k,v)=>{ if(v==null||v==='') return; r[k]=v; const i=el&&el.querySelector(`[data-k="${k}"]`); if(i) i.value=v; };
   set('name',d?d.name:mm?mm[1]:L.split(/\s+/).slice(0,3).join(' '));
   if(p.F) set('tau',+(24/p.F).toFixed(2));
   const D=d?rowDose(p,d,getPt()):null, unitLab=mm?(/^vial$/i.test(mm[3])?'ขวด (vial)':mm[3]):'';
@@ -3908,8 +3911,8 @@ function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parse
   if(p.doseUnit==='unit'&&p.doseVal>0&&!/vial|amp|ขวด/i.test(unitLab)) set('units',p.doseVal);
   if(p.doseUnit==='ml'&&p.doseVal){ set('units',p.doseVal); set('ulab','ml'); const bm=(mm?mm[1]:L).match(/[-(]\s*(\d+)\s*ML\)?/i); let bt=bm?+bm[1]:null; if(!bt&&typeof lpFind==='function'){ try{ const x=lpFind(p); if(x&&+x.bottle>0) bt=+x.bottle; }catch(_){} } if(bt) set('bottle',bt); }
   else { if(unitLab) set('ulab',unitLab); }
-  const dm=L.match(/(?:start|เริ่ม|st\.?)\s*:?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})(?:\s*(?:เวลา)?\s*(\d{1,2}[:.]\d{2}))?/i)||L.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s*(\d{1,2}[:.]\d{2}))?/);
-  if(dm){ set('sd',dm[1]); if(dm[2]) set('st',dm[2].replace('.',':')); }
+  const dm=L.match(/(?:start|เริ่ม|st\.?)\s*:?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})(?:\s*:?\s*(?:เวลา)?\s*(\d{1,2}[:.]\d{2}))?/i)||L.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s*(\d{1,2}[:.]\d{2}))?/);
+  if(dm){ set('sd',dm[1]); if(dm[2]) set('st',dm[2].replace('.',':')); else { const sch=L.match(/(?:^|\s)(\d{1,2})(?:[.:]00)?\s*(?:,\s*\d{1,2}(?:[.:]00)?\s*)+น\./); if(sch) set('st',pad2(+sch[1])+':00'); } }
   const nm=L.match(/(?:จนครบ|ให้ครบ|ครบ|ต่ออีก|ต่อ|อีก|x|×|for)\s*(\d+)\s*(?:วัน|days?|d\b)/i); if(nm){ set('n',nm[1]); set('mode',/ครบ/.test(nm[0])?'total':/ต่อ|อีก/.test(nm[0])?'more':'total'); r.det=nm[0]; } else r.det=null;
 }
 /* ดึงใบสั่งจากหน้าแรก → 1 แถวต่อยา (ข้ามรายการที่มีอยู่แล้ว · ลบแถวว่าง) */
@@ -6114,6 +6117,23 @@ parseLine=(orig=>function(line){
   if(cut===line) return orig.apply(this,arguments);
   const r=orig.call(this,cut); if(r&&typeof r==='object') r.raw=line; return r;
 })(parseLine);
+
+/* หน้าแรก: คำสั่งที่มีวันเริ่ม + ระยะเวลา (ครบ N วัน / ต่ออีก N วัน / ครบ N ครั้ง) → คำนวณจำนวนที่ต้องจ่ายต่อ ณ เวลาปัจจุบัน */
+function tlQuick(raw,asof){
+  const L=tlThDate(raw||''); if(!/(?:start|เริ่ม|\d{1,2}\/\d{1,2}\/\d{2,4})/i.test(L)||!/(?:ครบ|ต่ออีก|อีก|ต่อ|x|×|for)\s*\d+\s*(?:วัน|days?|d\b)/i.test(L)) return null;
+  const r={order:raw,name:'',dose:'',units:1,ulab:'',tau:24,sd:'',st:'08:00',mode:'total',n:'',ud:'',ut:''};
+  try{ tlFromOrder(r,null); }catch(e){ return null; }
+  if(!r.sd||!r.n) return null; const c=tlCalc(r,asof); if(c.err) return null; return {r,c}; }
+evaluate=(orig=>function(row,pt,rows){
+  const res=orig(row,pt,rows);
+  try{ const now=new Date(), q=tlQuick(row.raw,now); if(q){ const {r,c}=q, ul=(r.ulab||'หน่วย').replace(/^VIAL$/i,'ขวด (vial)'), u=+r.units||0;
+      const bt=+r.bottle>0&&/^ml$/i.test(ul)?` = ${Math.ceil(c.units/r.bottle-1e-9)} ขวด (ขวดละ ${fmtN(+r.bottle)} ml)`:'';
+      let t=`จ่ายต่อ (ณ ${tlFmt(now)}): ทั้งคอร์ส ${c.total} ครั้ง (${tlFmt(c.s)} → ${tlFmt(c.last)}) · ให้แล้ว ${c.given} · เหลือ ${c.rem} ครั้ง${u?` = ${fmtN(c.units)} ${ul}${bt}`:''}${c.rem?` · dose ถัดไป ${tlFmt(c.first)}`:' · ครบคอร์สแล้ว'}`;
+      const hm=row.raw.match(/(\d+)\s*(?:home\s*med|hm\b|กลับบ้าน)/i);
+      if(hm&&u){ const want=+hm[1], got=c.units; if(Math.abs(want-got)>1e-9) t+=` · แพทย์ระบุ ${want} (Home Med) ≠ คำนวณ ${fmtN(got)} — ต่างกัน ${fmtN(Math.abs(want-got))} ${ul}${want>got?' (อาจนับ dose ที่ให้ไปแล้ววันนี้รวมด้วย หรือสั่งเกิน)':' (อาจไม่พอครบคอร์ส)'} ตรวจเวลาที่ให้ dose ล่าสุด`; else t+=` · ตรงกับที่แพทย์ระบุ ${want} (Home Med)`; }
+      t+=' — ละเอียด/ปรับวันเวลาในแท็บ Timeline ยา';
+      res.items.push({lvl:'info',txt:t}); } }catch(e){}
+  return res; })(evaluate);
 
 /* ===== tbtab.js — แท็บ "ยา TB": ขนาด H R Z E ตามน้ำหนัก (ตาราง TB รพ.มค 10/4/2566 ตามแนวทาง TB 2564 — ใช้ข้อมูลเดียวกับ kb.js) · ปรับตามไต
    · ตรวจคำสั่งที่วาง (ใช้กฎหน้าคัดกรอง) · จำนวนเม็ดตามวันที่จ่าย · ข้อควรระวัง */

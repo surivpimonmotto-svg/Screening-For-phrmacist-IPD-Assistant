@@ -514,7 +514,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.45.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.45.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -662,9 +662,12 @@ function tlAddRow(pre={}){ const id=++tlId; const r={id,order:'',name:'',dose:''
    if(i.dataset.k==='order') i.addEventListener('paste',e=>{ const t=(e.clipboardData||window.clipboardData).getData('text'); if(!t||!/\n/.test(t.trim())) return; e.preventDefault(); const ls=joinLines(t.split(/\n/)).map(parseLine).filter(Boolean); if(ls.length<=1){ i.value=t.replace(/\s*\n\s*/g,' ').trim(); i.dispatchEvent(new Event('input')); return; } i.value=ls[0].raw.replace(/\s+/g,' '); i.dispatchEvent(new Event('input')); tlPull(ls.slice(1)); }); i.addEventListener('change',()=>{r[i.dataset.k]=i.value;renderTl();});});
   el.querySelector('[data-del]').onclick=()=>{TL.splice(TL.indexOf(r),1);el.remove();renderTl();};
   renderTl(); }
-function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parseLine(L); if(!p) return;
+const TL_MON={มค:1,กพ:2,มีค:3,เมย:4,พค:5,มิย:6,กค:7,สค:8,กย:9,ตค:10,พย:11,ธค:12};
+// "7 ธ.ค.69" / "7 ธค 2569" → "7/12/69"
+function tlThDate(L){ return L.replace(/(\d{1,2})\s*(ม\.?\s*ค|ก\.?\s*พ|มี\.?\s*ค|เม\.?\s*ย|พ\.?\s*ค|มิ\.?\s*ย|ก\.?\s*ค|ส\.?\s*ค|ก\.?\s*ย|ต\.?\s*ค|พ\.?\s*ย|ธ\.?\s*ค)\.?\s*(\d{2,4})(?!\d)/g,(m,d,mo,y)=>{ const n=TL_MON[mo.replace(/[\s.]/g,'')]; return n?`${d}/${n}/${y}`:m; }); }
+function tlFromOrder(r,el){ const L=tlThDate(r.order||''); if(!L.trim()) return; const p=parseLine(r.order); if(!p) return;
   const mm=masterOf(p), d=KB.find(x=>x.id===p.drugId);
-  const set=(k,v)=>{ if(v==null||v==='') return; r[k]=v; const i=el.querySelector(`[data-k="${k}"]`); if(i) i.value=v; };
+  const set=(k,v)=>{ if(v==null||v==='') return; r[k]=v; const i=el&&el.querySelector(`[data-k="${k}"]`); if(i) i.value=v; };
   set('name',d?d.name:mm?mm[1]:L.split(/\s+/).slice(0,3).join(' '));
   if(p.F) set('tau',+(24/p.F).toFixed(2));
   const D=d?rowDose(p,d,getPt()):null, unitLab=mm?(/^vial$/i.test(mm[3])?'ขวด (vial)':mm[3]):'';
@@ -673,8 +676,8 @@ function tlFromOrder(r,el){ const L=r.order; if(!L.trim()) return; const p=parse
   if(p.doseUnit==='unit'&&p.doseVal>0&&!/vial|amp|ขวด/i.test(unitLab)) set('units',p.doseVal);
   if(p.doseUnit==='ml'&&p.doseVal){ set('units',p.doseVal); set('ulab','ml'); const bm=(mm?mm[1]:L).match(/[-(]\s*(\d+)\s*ML\)?/i); let bt=bm?+bm[1]:null; if(!bt&&typeof lpFind==='function'){ try{ const x=lpFind(p); if(x&&+x.bottle>0) bt=+x.bottle; }catch(_){} } if(bt) set('bottle',bt); }
   else { if(unitLab) set('ulab',unitLab); }
-  const dm=L.match(/(?:start|เริ่ม|st\.?)\s*:?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})(?:\s*(?:เวลา)?\s*(\d{1,2}[:.]\d{2}))?/i)||L.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s*(\d{1,2}[:.]\d{2}))?/);
-  if(dm){ set('sd',dm[1]); if(dm[2]) set('st',dm[2].replace('.',':')); }
+  const dm=L.match(/(?:start|เริ่ม|st\.?)\s*:?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})(?:\s*:?\s*(?:เวลา)?\s*(\d{1,2}[:.]\d{2}))?/i)||L.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s*(\d{1,2}[:.]\d{2}))?/);
+  if(dm){ set('sd',dm[1]); if(dm[2]) set('st',dm[2].replace('.',':')); else { const sch=L.match(/(?:^|\s)(\d{1,2})(?:[.:]00)?\s*(?:,\s*\d{1,2}(?:[.:]00)?\s*)+น\./); if(sch) set('st',pad2(+sch[1])+':00'); } }
   const nm=L.match(/(?:จนครบ|ให้ครบ|ครบ|ต่ออีก|ต่อ|อีก|x|×|for)\s*(\d+)\s*(?:วัน|days?|d\b)/i); if(nm){ set('n',nm[1]); set('mode',/ครบ/.test(nm[0])?'total':/ต่อ|อีก/.test(nm[0])?'more':'total'); r.det=nm[0]; } else r.det=null;
 }
 /* ดึงใบสั่งจากหน้าแรก → 1 แถวต่อยา (ข้ามรายการที่มีอยู่แล้ว · ลบแถวว่าง) */

@@ -3749,7 +3749,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.46.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.46.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -6150,8 +6150,8 @@ const SRC_RAB='แนวทางเวชปฏิบัติโรคพิ�
 const RAB_SCH={
  pepim:{t:'PEP — IM 1-1-1-1-1',d:[0,3,7,14,28],dose:'IM 1 เข็ม (1 ขวดเต็ม) ต้นแขน (deltoid) · เด็กเล็กที่ต้นขาด้านหน้า ห้ามฉีดสะโพก'},
  pepid:{t:'PEP — Modified TRC-ID 2-2-2-0-2',d:[0,3,7,28],dose:'ID 0.1 ml × 2 จุด (ต้นแขน 2 ข้าง)'},
- re6:{t:'Re-exposure — เข็มสุดท้าย ≤6 เดือน',d:[0],dose:'IM 1 เข็ม หรือ ID 0.1 ml 1 จุด · ไม่ต้องให้ RIG'},
- re6p:{t:'Re-exposure — เข็มสุดท้าย >6 เดือน',d:[0,3],dose:'IM 1 เข็ม หรือ ID 0.1 ml 1 จุด (หรือ ID 0.1 ml × 4 จุด ครั้งเดียววันที่ 0) · ไม่ต้องให้ RIG'},
+ re6:{t:'Re-exposure — เข็มสุดท้าย ≤6 เดือน',d:[0],dose:'IM 1 เข็ม หรือ ID 0.1 ml 1 จุด · ไม่ต้องให้ RIG · ต้องเคยได้ ≥3 เข็ม และภูมิคุ้มกันปกติ'},
+ re6p:{t:'Re-exposure — เข็มสุดท้าย >6 เดือน (กี่ปีก็ได้)',d:[0,3],dose:'IM 1 เข็ม หรือ ID 0.1 ml 1 จุด (หรือ ID 0.1 ml × 4 จุด ครั้งเดียววันที่ 0) · ไม่ต้องให้ RIG'},
  prepim:{t:'PrEP — IM',d:[0,7],dose:'IM 1 เข็ม'},
  prepid:{t:'PrEP — ID',d:[0,7],dose:'ID 0.1 ml × 2 จุด (เข็มที่ 2 วันที่ 7 หรือ 21)'}};
 function rabDate(s){ const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(!m) return null; let y=+m[3]; if(y<100) y+=2500; if(y>2400) y-=543; return new Date(y,+m[2]-1,+m[1]); }
@@ -6188,10 +6188,20 @@ REF.unshift({id:'rabies',t:'วัคซีนป้องกันโรคพ�
  <table class="ctbl"><tr><th>เข็มสุดท้ายห่างจากวันสัมผัส</th><th>การฉีดกระตุ้น</th></tr>
  <tr><td>≤ 6 เดือน</td><td>Day 0 ครั้งเดียว: IM 1 เข็ม หรือ ID 0.1 ml 1 จุด</td></tr>
  <tr><td>&gt; 6 เดือน</td><td>Day 0 และ 3: IM 1 เข็ม หรือ ID 0.1 ml 1 จุด · <b>หรือ</b> ID 0.1 ml 4 จุด ครั้งเดียวในวันที่ 0</td></tr></table>
+ <ul><li><b>เข้าเกณฑ์ฉีดกระตุ้น:</b> เคยได้ PrEP ครบชุด หรือ PEP มาแล้ว<b>อย่างน้อย 3 เข็ม</b> · ได้ไม่ถึง 3 เข็มหรือไม่มีหลักฐาน → ถือว่า<b>ไม่เคยได้</b> ฉีดชุดเต็ม (+ RIG ถ้าระดับ 3)</li>
+ <li><b>ไม่ต้องให้ RIG</b> แม้สัมผัสระดับ 3 (มีภูมิความจำแล้ว · RIG อาจกดการกระตุ้นภูมิ)</li>
+ <li><b>ภูมิคุ้มกันบกพร่อง</b> (HIV CD4 ต่ำ, เคมีบำบัด, ยากดภูมิขนาดสูง) → รักษา<b>เหมือนไม่เคยได้วัคซีน</b>: ชุดเต็ม + RIG ถ้าระดับ 3</li>
+ <li>ใช้วัคซีนต่างยี่ห้อได้ · ทุกรายต้องล้างแผลด้วยน้ำและสบู่ 15 นาที แล้วใส่ยาฆ่าเชื้อ</li>
+ <li>ผู้ได้ PrEP: คนทั่วไป<b>ไม่ต้องกระตุ้นตามรอบ</b> (กระตุ้นเมื่อสัมผัสโรค) · กลุ่มเสี่ยงสูง (ห้องแล็บเชื้อพิษสุนัขบ้า สัตวแพทย์) ตรวจระดับภูมิเป็นระยะ ต่ำกว่า 0.5 IU/ml ฉีดกระตุ้น 1 ครั้ง</li></ul>
  <h3>ป้องกันล่วงหน้า (Pre-exposure)</h3>
  <table class="ctbl"><tr><th>วิธี</th><th>นัด</th><th>ขนาด</th></tr>
  <tr><td>IM</td><td>Day 0, 7</td><td>1 เข็มต่อครั้ง (1 จุด)</td></tr>
- <tr><td>ID</td><td>Day 0, 7 หรือ 21</td><td>0.1 ml × 2 จุดต่อครั้ง</td></tr></table>`});
+ <tr><td>ID</td><td>Day 0, 7 หรือ 21</td><td>0.1 ml × 2 จุดต่อครั้ง</td></tr></table>
+ <h3>บาดทะยัก (ใช้คู่กับแผลสัตว์กัด)</h3>
+ <table class="ctbl"><tr><th>ประวัติวัคซีนบาดทะยัก</th><th>แผลสะอาด แผลเล็ก</th><th>แผลอื่น ๆ (สัตว์กัด แผลสกปรก)</th></tr>
+ <tr><td>ไม่ทราบ หรือได้ไม่ถึง 3 เข็ม</td><td>Td ให้ครบชุด</td><td>Td ให้ครบชุด <b>+ TIG</b></td></tr>
+ <tr><td>ครบ 3 เข็ม</td><td>Td ถ้าเข็มสุดท้าย &gt;10 ปี</td><td>Td ถ้าเข็มสุดท้าย &gt;5 ปี</td></tr></table>
+ <p class="hint">ส่วนฉีดกระตุ้น/ภูมิคุ้มกันบกพร่อง/บาดทะยัก สรุปจากความรู้ทั่วไป (WHO 2018) — ตรวจกับแนวทางเวชปฏิบัติโรคพิษสุนัขบ้า กรมควบคุมโรค ฉบับเต็มก่อนใช้เป็นแนวทางห้องยา</p>`});
 setTimeout(()=>{ if(typeof renderRef==='function'&&$('refOut')) renderRef(); },0);
 document.addEventListener('toggle',e=>{ if(e.target&&e.target.querySelector&&e.target.querySelector('#rabOut')) rabCalc(); },true);
 

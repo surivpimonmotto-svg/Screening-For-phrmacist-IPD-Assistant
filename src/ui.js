@@ -67,6 +67,15 @@ const MSG_GRP=[['calc','ผลคำนวณ'],['ok','✓ เหมาะสม
 function msgGroups(items){ if(!items.length) return '';
   const g={}; msgOrder(items).forEach(m=>{ const k=m.lvl==='info'&&/^คำนวณได้|^=/.test(m.txt)?'calc':m.lvl; const t=m.txt.replace(/^(เหมาะสมเพราะ|ไม่เหมาะสม\/ต้องทบทวนเพราะ)\s*:\s*/,''); (g[k]=g[k]||[]).push({...m,txt:t}); });
   return `<div class="msgs-g">${MSG_GRP.filter(([k])=>g[k]).map(([k,lab])=>`<div class="mg mg-${k}"><div class="mgh">${lab}</div><ul class="msgs">${g[k].map(m=>`<li><span class="tag ${m.lvl}">${LVL_TXT[m.lvl]}</span><span>${esc(m.txt)}</span></li>`).join('')}</ul></div>`).join('')}</div>`; }
+// หน้าแรก: ยา HAD → สรุปรูปแบบเดียวกับแท็บ HAD (คำสั่ง/สูตร/Dose/Conc Peripheral-Central/ต่อวัน/จ่าย)
+function rowHadNote(r,e,pt){ try{ if(!r.had||!e.hadOut||typeof hadNote!=='function') return ''; const x=r.had, H=HAD[x.key]; if(!H) return '';
+  const cu=H.u==='mcg'?'mcg/ml':H.u==='mEq'?'mEq/ml':H.u==='g'?'g/ml':H.u==='unit'?'unit/ml':'mg/ml', ap=x.amp||H.amp, bw=pt.bw||'';
+  let t=hadNote(x.key,H,e.hadOut,cu,{seg:x.segN?x:null,raw:r.raw,rateFrom:x.rateFrom||'',amt:x.amt,amp:ap&&x.amt/ap>=0.5?+(x.amt/ap).toFixed(2):'',vol:x.vol,rate:x.rate,bw,line:x.line==='central'?'Central':'Peripheral'});
+  const have=new Set(e.hadOut.checks.map(c=>c.txt)), ic={warn:'⚠',flag:'✗'};
+  const extra=e.items.filter(m=>(m.lvl==='warn'||m.lvl==='flag')&&!/^ไม่เหมาะสม\/ต้องทบทวนเพราะ/.test(m.txt)&&!have.has(m.txt));
+  if(extra.length){ const L=t.split('\n'), at=L.findIndex(l=>/^มาตรฐาน:|^ผู้ตรวจ/.test(l)); const add=extra.map(m=>`  ${ic[m.lvl]} ${m.txt}`); if(!L.some(l=>/^อื่นๆ/.test(l))) add.unshift('อื่นๆ  :'); L.splice(at<0?L.length:at,0,...add); t=L.join('\n'); }
+  const st=e.status==='flag'?'ต้อง consult':e.status==='warn'?'ทบทวน':'OK'; t=t.replace(/^(■ .*? — ).*$/m,`$1${st}`);
+  return t; }catch(err){ return ''; } }
 function renderRows(){
   const pt=getPt(); renderCalc(pt);
   const host=$('rows');
@@ -90,8 +99,12 @@ function renderRows(){
         <select class="ctl" data-i="${i}" data-k="F" aria-label="ความถี่">${freqOpts(r.F)}</select>
         <button class="x" type="button" data-del="${i}" aria-label="ลบรายการ">✕</button>
       </div>
-      ${msgGroups(e.items)}
+      ${(()=>{ const hn=rowHadNote(r,e,pt); if(!hn) return msgGroups(e.items);
+        return `<div class="hadsum"><div style="display:flex;align-items:center;gap:8px;margin:6px 0 4px"><b>สรุปแบบ HAD</b><button type="button" class="btn sm" data-hcp="${i}">📋 คัดลอก</button><span class="hint" data-hcm="${i}"></span></div><pre class="hadpre" style="white-space:pre-wrap;font:inherit;font-size:.95rem;background:var(--soft,#f6f7fb);border:1px solid var(--line,#ddd);border-radius:8px;padding:10px;margin:0">${esc(hn)}</pre></div><details style="margin-top:6px"><summary class="hint">รายละเอียดผลตรวจทั้งหมด</summary>${msgGroups(e.items)}</details>`; })()}
     </article>`}).join('');
+  host.querySelectorAll('[data-hcp]').forEach(b=>b.onclick=()=>{ const t=b.closest('.hadsum').querySelector('.hadpre').textContent, m=host.querySelector(`[data-hcm="${b.dataset.hcp}"]`);
+    const ok=()=>{ if(m){ m.textContent='คัดลอกแล้ว'; setTimeout(()=>m.textContent='',1500); } };
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }); });
   buildNote(evs,pt);
 }
 
@@ -271,7 +284,7 @@ function hadNote(k,h,o,cu,V){
   if(g&&g.segN) L.push(`ชุดที่ใช้ : ${g.segTxt} (ชุด ${g.segNo}/${g.segN}${g.segNo===g.segN?' — ล่าสุด':''})`);
   L.push(h.neat?`สูตร   : ไม่เจือจาง = ${f(o.conc)} ${cu}`:`สูตร   : ${amt} ${h.u}${amp?` (${amp} amp)`:''} ÷ ${vol} ml = ${f(o.conc)} ${cu}`);
   // Dose: สูตร + ความเหมาะสม
-  const dc=pick(/^Dose\s/i), du=String(o.doseU||''), mu=du.match(/^(mg|mcg|g|meq|mEq|unit|units)\s*\/\s*(?:(kg)\s*\/\s*)?(min|h|hr)$/i);
+  const dc=pick(/^Dose\s/i)||pick(/\d\s*(?:mg|mcg|unit|units|mEq|g)\s*(?:\/\s*kg)?\s*\/\s*(?:h|hr|min)\b/i), du=String(o.doseU||''), mu=du.match(/^(mg|mcg|g|meq|mEq|unit|units)\s*\/\s*(?:(kg)\s*\/\s*)?(min|h|hr)$/i);
   if(+rate>0&&o.perH!=null){ let st2=`${f(o.conc)} ${cu} × ${rate} ml/h = ${f(o.perH)} ${h.u}/h`;
     if(mu&&o.dose!=null&&(mu[2]||/min/i.test(mu[3])||mu[1].toLowerCase()!==h.u.toLowerCase())){ const cv={'mg>mcg':'×1,000','mcg>mg':'÷1,000','g>mg':'×1,000'}[h.u.toLowerCase()+'>'+mu[1].toLowerCase()]; st2+=` → ${[cv,/min/i.test(mu[3])&&'÷60',mu[2]&&bw&&`÷${bw} kg`].filter(Boolean).join(' ')} = ${f(o.dose)} ${du}`; }
     L.push(`Dose   : ${st2}`); }
@@ -290,7 +303,7 @@ function hadNote(k,h,o,cu,V){
   // ต่อวัน + จ่าย
   const dd=pick(/ต่อวัน|\/day|mg\/วัน/i);
   if(+rate>0&&o.perDay!=null) L.push(`ต่อวัน : ${rate} ml/h × 24 = ${fmtN(+rate*24)} ml = ${f(o.perDay)} ${h.u}${dd?` ${dd.lvl==='ok'?'✓':ic[dd.lvl]} ${dd.txt.replace(/^ต่อวัน\s*[\d.,]+\s*\S+\s*/,'')}`:''}`);
-  L.push(k==='kcl'?`จ่าย   : ${o.ampDispense??'–'} amp (${o.kclDoses||1} ครั้ง × ${o.ampPerDose??'–'} amp${o.kclDefault?' — ไม่ระบุจำนวนครั้ง จ่าย dose เดียว':''})`:`จ่าย   : ${o.ampDispense??'–'} ${h.pack||'amp'}/วัน${h.amps?` (${hadAmp(k).t})`:''}${o.bottle&&o.bottle[0]?` · ${o.bottle[0]}`:''}`);
+  L.push(k==='kcl'?`จ่าย   : ${o.ampDispense??'–'} amp (${o.kclDoses||1} ครั้ง × ${o.ampPerDose??'–'} amp${o.kclDefault?' — ไม่ระบุจำนวนครั้ง จ่าย dose เดียว':''})`:`จ่าย   : ${o.ampDispense??'–'} ${h.pack||'amp'}/วัน${h.amps?` (${V&&o.ampTxt?o.ampTxt:hadAmp(k).t})`:''}${o.bottle&&o.bottle[0]?` · ${o.bottle[0]}`:''}`);
   const rest=o.checks.filter((c,ix)=>!used.has(ix)&&c.lvl!=='info'), info=o.checks.filter((c,ix)=>!used.has(ix)&&c.lvl==='info');
   if(rest.length||info.length){ L.push('อื่นๆ  :'); rest.concat(info).forEach(c=>L.push(`  ${ic[c.lvl]||'•'} ${c.txt}`)); }
   if(S.usual||S.maxDose) L.push(`มาตรฐาน: ${[S.usual&&'usual '+S.usual,S.maxDose&&'max '+S.maxDose].filter(Boolean).join(' · ')}`);
@@ -514,7 +527,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.46.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.46.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

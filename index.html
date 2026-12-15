@@ -3763,7 +3763,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.46.5 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.46.6 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -6273,6 +6273,11 @@ evaluate=(orig=>function(row,pt,rows){
         `④ ผลที่อาจเกิด: clavulanate เป็นส่วนที่ยับยั้งเอนไซม์ทำลายยาของเชื้อ B. pseudomallei ถ้าได้น้อยเกิน ยาจะออกฤทธิ์ไม่เต็มที่ เสี่ยงรักษาไม่หายหรือกลับเป็นซ้ำ\n`+
         `→ แนะนำ: ${child?want:`Augmentin 625 mg ครั้งละ ${nT} เม็ด วันละ 3 ครั้ง หลังอาหาร`} นานอย่างน้อย 12–20 สัปดาห์`);
     }
+    { const pk=x=>fmtN(Math.round(x/kg*10)/10);
+      add('info',`Melioidosis: เทียบขนาดต่อครั้ง (น้ำหนัก ${fmtN(kg)} kg)\n`+
+        `• เป้าหมาย 20/5 mg/kg : amoxicillin ${n(child?wA:20*kg)} mg · clavulanate ${n(child?wC:5*kg)} mg\n`+
+        `• ที่สั่ง ${tabNm} × ${fmtN(tabs)} : amoxicillin ${n(D)} mg (${pk(D)} mg/kg) · clavulanate ${n(clav)} mg (${pk(clav)} mg/kg)`+(ok?'':`\n• ที่แนะนำ : ${want}`)); }
+    add('info',`Melioidosis: ประเด็นที่ควรถามแพทย์\n① อยู่ระยะไหนของการรักษา — ได้ยาฉีด (ceftazidime/meropenem) ครบระยะแรกแล้วหรือยัง · ถ้าติดเชื้อที่ข้อ/กระดูก ระยะเวลาอาจต้องนานขึ้น\n② ทำไมไม่ใช้ co-trimoxazole (ยาหลัก) — แพ้ sulfa, ทนยาไม่ได้ หรือมีเหตุผลอื่น\n③ ผลเพาะเชื้อและความไวต่อ amoxicillin/clavulanate\n④ ติดตาม LFT เป็นระยะ เพราะใช้ยานานหลายสัปดาห์ (amoxicillin/clavulanate ทำให้ตับอักเสบแบบน้ำดีคั่งได้)`);
     if(!child) add('info',`Melioidosis: จ่ายยา 625 mg วันละ ${nT*3} เม็ด = ${nT*3*7} เม็ด/สัปดาห์ · ${nT*3*28} เม็ด/4 สัปดาห์`);
     add('info',`Melioidosis: ยาหลักในระยะกำจัดเชื้อคือ co-trimoxazole · Augmentin เป็นยาทางเลือกเมื่อแพ้ sulfa หรือทนยาไม่ได้ (ยืนยันเหตุผลกับแพทย์) · ทานพร้อมอาหารเพื่อลดท้องเสีย — ${SRC_MEL}`);
   } else if(per===875&&F===3&&Math.abs(tabs-1)<0.01){
@@ -6284,6 +6289,15 @@ evaluate=(orig=>function(row,pt,rows){
   }
   r.status=r.items.some(i=>i.lvl==='flag')?'flag':r.items.some(i=>i.lvl==='warn')?'warn':r.status==='none'?'ok':r.status;
   return r; })(evaluate);
+/* Tramadol + ประวัติชัก/ได้ยากันชัก → ลดเกณฑ์การชัก */
+const AED_RE=/phenytoin|dilantin|valpro|depakin|carbamazepin|tegretol|levetiracetam|keppra|phenobarb|lamotrigin|topiramat|oxcarbazepin|lacosamid/i;
+evaluate=(orig=>function(row,pt,rows){
+  const r=orig(row,pt,rows); if(row.drugId!=='tramadol') return r;
+  const src=[pt.allergy||'',...rows.filter(x=>x!==row).map(x=>x.raw+' '+((masterOf(x)||[])[1]||''))].join(' ');
+  const m=src.match(AED_RE); if(!m) return r;
+  const fromAlg=AED_RE.test(pt.allergy||'');
+  r.items.push({lvl:'warn',txt:`Tramadol + ${fromAlg?'มีประวัติใช้':'ได้'}ยากันชัก (${m[0]})\n① Tramadol ลดเกณฑ์การชัก (seizure threshold) เสี่ยงชักได้แม้ขนาดปกติ\n② ผู้ป่วยมีประวัติใช้ยากันชัก${fromAlg?' (พบในประวัติแพ้ยา)':''} อาจมีโรคลมชักหรือเคยชัก\n→ แนะนำ: ถามประวัติการชัก · ถ้าเคยชัก เลี่ยง tramadol ใช้ยาแก้ปวดอื่นแทน · ถ้าจำเป็นต้องใช้ ใช้ขนาดต่ำสุด และไม่เกิน 400 mg/วัน`});
+  if(r.status==='ok'||r.status==='none') r.status='warn'; return r; })(evaluate);
 { const m=$('melio'); if(m) m.addEventListener('change',()=>{ try{ renderRows(); }catch(_){} }); }
 
 /* หน้าแรก: คำสั่งที่มีวันเริ่ม + ระยะเวลา (ครบ N วัน / ต่ออีก N วัน / ครบ N ครั้ง) → คำนวณจำนวนที่ต้องจ่ายต่อ ณ เวลาปัจจุบัน */

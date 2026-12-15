@@ -384,6 +384,7 @@ textarea.pasted{border:2px solid #16a34a!important;background:#f0fdf4!important;
 .lpc-pt{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f59e0b 12%,transparent);font-size:13px;margin:0 0 10px}
 @media (max-width:600px){.lpc-dl{grid-template-columns:1fr}}
 textarea[data-pf-auto="1"]{border:2px solid #16a34a!important;background:color-mix(in srgb,#16a34a 5%,var(--panel,#fff))!important}
+.msgs li>span:last-child{white-space:pre-line}
 </style>
 
 <header class="top">
@@ -416,7 +417,7 @@ textarea[data-pf-auto="1"]{border:2px solid #16a34a!important;background:color-m
         <label class="f">ส่วนสูง (cm)<input id="ht" type="number" inputmode="decimal" min="0" step="1"></label>
         <label class="f">น้ำหนักที่ใช้คำนวณ<select id="wbasis"><option value="auto">อัตโนมัติ</option><option value="abw">ABW เสมอ</option><option value="ibw">IBW</option><option value="adj">AdjBW (อ้วน)</option></select></label>
         <label class="f" style="grid-column:1/-1">แพ้ยา<input id="allergy" type="text" placeholder="เช่น penicillin"></label>
-      </div><div class="checks"><label><input type="checkbox" id="preg"> ตั้งครรภ์/ให้นมบุตร</label><label><input type="checkbox" id="tb"> case TB</label></div></fieldset>
+      </div><div class="checks"><label><input type="checkbox" id="preg"> ตั้งครรภ์/ให้นมบุตร</label><label><input type="checkbox" id="tb"> case TB</label><label><input type="checkbox" id="melio"> Melioidosis</label></div></fieldset>
       <fieldset class="grp g-renal"><legend><span class="gi">🫘</span>ไต <span class="gs" id="gs-renal"></span></legend><div class="grid2" id="lg-renal">
         <label class="f">SCr (mg/dL)<input id="scr" type="number" inputmode="decimal" min="0" step="0.01"></label>
         <label class="f">CrCl จากหน้าจอ HIS<input id="crclIn" type="number" inputmode="decimal" min="0" step="0.1" placeholder="ถ้ามี"></label>
@@ -3259,7 +3260,7 @@ LO-SAR-TAN 50 MG TAB. 1x1
 AMOXY+CLAVULANATE 1G TAB. 1x2 pc`;
 
 function getPt(){return calcPatient({sex,age:$('age').value,bw:$('bw').value,ht:$('ht').value,scr:$('scr').value,mode:$('mode').value,wbasis:$('wbasis').value==='abw'?'none':$('wbasis').value,
-  inr:$('inr').value,k:$('k').value,mgl:$('mgl').value,crclIn:$('crclIn').value,egfrIn:$('egfrIn').value,allergy:$('allergy').value,preg:$('preg').checked,tb:$('tb').checked,lab:labRead()});}
+  inr:$('inr').value,k:$('k').value,mgl:$('mgl').value,crclIn:$('crclIn').value,egfrIn:$('egfrIn').value,allergy:$('allergy').value,preg:$('preg').checked,tb:$('tb').checked,melio:!!($('melio')&&$('melio').checked),lab:labRead()});}
 function labRead(){const o={};LAB_EXTRA.forEach(([k])=>{const el=$('L_'+k);if(el&&el.value!=='')o[k]=+el.value;});return o;}
 
 function renderCalc(pt){
@@ -3446,7 +3447,7 @@ $('clearRows').onclick=()=>{rows=[];renderRows();};
 // เริ่มเคสใหม่: ล้างข้อมูลผู้ป่วย + ข้อความ + รายการยา เพื่อไม่ให้ค่าของผู้ป่วยคนก่อนค้าง
 $('clearAll').onclick=()=>{ if(typeof noteResetEd==='function') noteResetEd();
   ['age','ageIn','bw','ht','scr','crclIn','egfrIn','inr','k','mgl','allergy','paste','hBw','lBw'].forEach(id=>{const el=$(id); if(el) el.value='';});
-  $('mode').value=''; $('wbasis').value='auto'; $('preg').checked=false; $('tb').checked=false;
+  $('mode').value=''; $('wbasis').value='auto'; $('preg').checked=false; $('tb').checked=false; if($('melio')) $('melio').checked=false;
   sex='M'; $('sexM').setAttribute('aria-pressed',true); $('sexF').setAttribute('aria-pressed',false);
   // ล้าง Lab ทุกช่อง (Lab ในแผงผู้ป่วย + ค่าที่อ่านจาก HIS) ไม่ให้ค่าของผู้ป่วยคนก่อนค้าง
   if(typeof LAB_DEF!=='undefined') LAB_DEF.forEach(([k,,,,fld])=>{ const el=$(fld||('L_'+k)); if(el) el.value=''; });
@@ -3762,7 +3763,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.46.4 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.46.5 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -6237,6 +6238,53 @@ evaluate=(orig=>function(row,pt,rows){
   add('info','RIG: ฉีดรอบแผลให้มากที่สุด ไม่ต้องฉีดส่วนที่เหลือเข้ากล้าม · ให้วันที่ 0 พร้อมวัคซีน (ไม่เกิน 7 วันหลังเข็มแรก) · ไม่ให้ในผู้เคยได้วัคซีนครบชุด — ตารางวัคซีน: คู่มือย่อ › วัคซีนพิษสุนัขบ้า');
   r.status=r.items.some(i=>i.lvl==='flag')?'flag':r.items.some(i=>i.lvl==='warn')?'warn':'ok';
   return r; })(evaluate);
+
+/* ---------- Augmentin (amoxicillin/clavulanate) PO ----------
+   ① 1 g (875/125) วันละ 3 ครั้ง = นอกฉลาก (ฉลาก: 1 g bid หรือ 625 mg tid)
+   ② Melioidosis (eradication): 20/5 mg/kg ทุก 8 ชม. ต้องใช้เม็ด 500/125 · <60 kg 2 เม็ด · >60 kg 3 เม็ด · เด็ก max 1000/250 ต่อครั้ง · ≥12–20 สัปดาห์
+   ที่มา: Cheng AC et al. Am J Trop Med Hyg 2008;78:208-9 · Lipsitz R et al. Emerg Infect Dis 2012;18(12) */
+const SRC_MEL='Cheng AC et al. Consensus guidelines for dosing of amoxicillin-clavulanate in melioidosis. Am J Trop Med Hyg 2008;78:208-9';
+const MEL_RE=/melioid|pseudomallei|เมลิออย/i;
+function isMelio(pt,rows){ return !!pt.melio||MEL_RE.test(((($('paste')||{}).value)||'')+' '+rows.map(r=>r.raw).join(' ')); }
+evaluate=(orig=>function(row,pt,rows){
+  const r=orig(row,pt,rows);
+  if(row.drugId!=='augpo') return r;
+  const d=r.drug||{}, f=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(!f||f[3]==='ml') return r;   // เฉพาะยาเม็ด
+  const per=+f[2], clavTab=125, D=r.D, T=r.T; if(!(D>0)) return r;
+  const tabs=Math.round(D/per*100)/100, F=T>0?Math.round(T/D):null, clav=tabs*clavTab, kg=+pt.bw||0;
+  const tabNm=per===875?'1 g (875/125)':'625 mg (500/125)', add=(l,t)=>r.items.push({lvl:l,txt:t}), n=x=>fmtN(Math.round(x));
+  if(isMelio(pt,rows)){
+    const child=+pt.age>0&&+pt.age<15;
+    if(!kg){ add('warn','Melioidosis: ไม่มีน้ำหนักผู้ป่วย — กรอกน้ำหนักเพื่อคำนวณขนาด Augmentin (20/5 mg/kg ทุก 8 ชม.)'); return r; }
+    const nT=child?null:(kg>60?3:2), wA=child?Math.min(20*kg,1000):nT*500, wC=child?Math.min(5*kg,250):nT*125;
+    const ok=per===500&&F===3&&(child?Math.abs(D-wA)/wA<=0.15:Math.abs(tabs-nT)<0.01);
+    const want=child?`amoxicillin ${n(wA)} mg + clavulanate ${n(wC)} mg ต่อครั้ง วันละ 3 ครั้ง (ยาน้ำสัดส่วน 4:1)`:`เม็ด 625 mg (500/125) ครั้งละ ${nT} เม็ด วันละ 3 ครั้ง (amoxicillin ${n(wA)} + clavulanate ${n(wC)} mg ต่อครั้ง)`;
+    if(ok){ add('ok',`Melioidosis: ✓ เหมาะสม เพราะสั่ง ${want} ตรงตามเกณฑ์ 20/5 mg/kg ทุก 8 ชม. ของผู้ป่วย ${fmtN(kg)} kg`); }
+    else {
+      const why=[];
+      if(per===875) why.push(`เม็ด 1 g มี clavulanate เพียง 125 mg ต่อ amoxicillin 875 mg (สัดส่วน 7:1) จึงได้ clavulanate ${n(clav)} mg ต่อครั้ง ขณะที่ต้องการ ${n(wC)} mg${clav<wC?` (ได้เพียง ${Math.round(clav/wC*100)}%)`:''} · จะเพิ่มเป็นหลายเม็ดก็ไม่ได้ เพราะ amoxicillin จะสูงเกิน (${n(Math.ceil(wC/125)*875)} mg ต่อครั้ง) — ต้องใช้เม็ด 625 mg (สัดส่วน 4:1) เท่านั้น`);
+      else if(!child&&Math.abs(tabs-nT)>=0.01) why.push(`ได้ครั้งละ ${fmtN(tabs)} เม็ด (amoxicillin ${n(D)} + clavulanate ${n(clav)} mg) แต่ผู้ป่วย ${fmtN(kg)} kg ต้องได้ ${nT} เม็ด`);
+      if(F!==3) why.push(`สั่งวันละ ${F??'?'} ครั้ง แต่ต้องให้ทุก 8 ชม. (วันละ 3 ครั้ง)`);
+      add(per===875||clav<wC?'flag':'warn',
+        `Melioidosis: ✗ ขนาด Augmentin ไม่เหมาะสม\n`+
+        `① ขนาดที่ผู้ป่วยต้องได้: amoxicillin 20 mg/kg + clavulanate 5 mg/kg ทุก 8 ชม. → ผู้ป่วย ${fmtN(kg)} kg = ${want}\n`+
+        `② ที่แพทย์สั่ง: ${tabNm} ครั้งละ ${fmtN(tabs)} เม็ด วันละ ${F??'?'} ครั้ง = amoxicillin ${n(D)} + clavulanate ${n(clav)} mg ต่อครั้ง\n`+
+        `③ ปัญหา: ${why.join(' · ')}\n`+
+        `④ ผลที่อาจเกิด: clavulanate เป็นส่วนที่ยับยั้งเอนไซม์ทำลายยาของเชื้อ B. pseudomallei ถ้าได้น้อยเกิน ยาจะออกฤทธิ์ไม่เต็มที่ เสี่ยงรักษาไม่หายหรือกลับเป็นซ้ำ\n`+
+        `→ แนะนำ: ${child?want:`Augmentin 625 mg ครั้งละ ${nT} เม็ด วันละ 3 ครั้ง หลังอาหาร`} นานอย่างน้อย 12–20 สัปดาห์`);
+    }
+    if(!child) add('info',`Melioidosis: จ่ายยา 625 mg วันละ ${nT*3} เม็ด = ${nT*3*7} เม็ด/สัปดาห์ · ${nT*3*28} เม็ด/4 สัปดาห์`);
+    add('info',`Melioidosis: ยาหลักในระยะกำจัดเชื้อคือ co-trimoxazole · Augmentin เป็นยาทางเลือกเมื่อแพ้ sulfa หรือทนยาไม่ได้ (ยืนยันเหตุผลกับแพทย์) · ทานพร้อมอาหารเพื่อลดท้องเสีย — ${SRC_MEL}`);
+  } else if(per===875&&F===3&&Math.abs(tabs-1)<0.01){
+    add('warn',`Augmentin 1 g วันละ 3 ครั้ง — ใช้นอกฉลาก\n`+
+      `① ขนาดตามฉลาก: 1 g (875/125) วันละ 2 ครั้ง หรือ 625 mg (500/125) วันละ 3 ครั้ง\n`+
+      `② ที่สั่งได้ต่อวัน: amoxicillin 2,625 mg + clavulanate 375 mg (มากกว่าสูตร 1 g วันละ 2 ครั้ง ที่ได้ clavulanate 250 mg)\n`+
+      `③ ผลที่อาจเกิด: clavulanate ยิ่งมากยิ่งท้องเสีย\n`+
+      `→ แนะนำ: ถ้าไม่ได้ตั้งใจให้ amoxicillin ขนาดสูง เปลี่ยนเป็น 1 g วันละ 2 ครั้ง หรือ 625 mg วันละ 3 ครั้ง · ถ้าเป็นผู้ป่วย melioidosis ให้ติ๊กช่อง Melioidosis ที่แผงผู้ป่วย`);
+  }
+  r.status=r.items.some(i=>i.lvl==='flag')?'flag':r.items.some(i=>i.lvl==='warn')?'warn':r.status==='none'?'ok':r.status;
+  return r; })(evaluate);
+{ const m=$('melio'); if(m) m.addEventListener('change',()=>{ try{ renderRows(); }catch(_){} }); }
 
 /* หน้าแรก: คำสั่งที่มีวันเริ่ม + ระยะเวลา (ครบ N วัน / ต่ออีก N วัน / ครบ N ครั้ง) → คำนวณจำนวนที่ต้องจ่ายต่อ ณ เวลาปัจจุบัน */
 function tlQuick(raw,asof){

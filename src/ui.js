@@ -24,7 +24,7 @@ LO-SAR-TAN 50 MG TAB. 1x1
 AMOXY+CLAVULANATE 1G TAB. 1x2 pc`;
 
 function getPt(){return calcPatient({sex,age:$('age').value,bw:$('bw').value,ht:$('ht').value,scr:$('scr').value,mode:$('mode').value,wbasis:$('wbasis').value==='abw'?'none':$('wbasis').value,
-  inr:$('inr').value,k:$('k').value,mgl:$('mgl').value,crclIn:$('crclIn').value,egfrIn:$('egfrIn').value,allergy:$('allergy').value,preg:$('preg').checked,tb:$('tb').checked,lab:labRead()});}
+  inr:$('inr').value,k:$('k').value,mgl:$('mgl').value,crclIn:$('crclIn').value,egfrIn:$('egfrIn').value,allergy:$('allergy').value,preg:$('preg').checked,tb:$('tb').checked,melio:!!($('melio')&&$('melio').checked),lab:labRead()});}
 function labRead(){const o={};LAB_EXTRA.forEach(([k])=>{const el=$('L_'+k);if(el&&el.value!=='')o[k]=+el.value;});return o;}
 
 function renderCalc(pt){
@@ -211,7 +211,7 @@ $('clearRows').onclick=()=>{rows=[];renderRows();};
 // เริ่มเคสใหม่: ล้างข้อมูลผู้ป่วย + ข้อความ + รายการยา เพื่อไม่ให้ค่าของผู้ป่วยคนก่อนค้าง
 $('clearAll').onclick=()=>{ if(typeof noteResetEd==='function') noteResetEd();
   ['age','ageIn','bw','ht','scr','crclIn','egfrIn','inr','k','mgl','allergy','paste','hBw','lBw'].forEach(id=>{const el=$(id); if(el) el.value='';});
-  $('mode').value=''; $('wbasis').value='auto'; $('preg').checked=false; $('tb').checked=false;
+  $('mode').value=''; $('wbasis').value='auto'; $('preg').checked=false; $('tb').checked=false; if($('melio')) $('melio').checked=false;
   sex='M'; $('sexM').setAttribute('aria-pressed',true); $('sexF').setAttribute('aria-pressed',false);
   // ล้าง Lab ทุกช่อง (Lab ในแผงผู้ป่วย + ค่าที่อ่านจาก HIS) ไม่ให้ค่าของผู้ป่วยคนก่อนค้าง
   if(typeof LAB_DEF!=='undefined') LAB_DEF.forEach(([k,,,,fld])=>{ const el=$(fld||('L_'+k)); if(el) el.value=''; });
@@ -527,7 +527,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.46.4 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.46.5 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

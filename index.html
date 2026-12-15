@@ -3763,7 +3763,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.47.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.47.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -7027,7 +7027,9 @@ function pfFind(){ const o=$('pfOut'); if(!o) return; const kg=+$('pfKg').value|
   const L=[row(D.lo,false)]; if(D.hi!==D.lo) L.push(row(D.hi,true));
   const lab=D.per==='day'?'mg/kg/วัน':'mg/kg/ครั้ง';
   const txt=L.map((x,i)=>`${D.hi!==D.lo?(i?'ขนาดสูง':'ขนาดต่ำ')+' ':''}${fmtN(x.mk)} ${lab}: ${fmtN(x.mk)} × ${fmtN(kg)} kg${D.per==='day'?` = ${fmtN(Math.round(x.mk*kg))} mg/วัน ÷ ${nF}`:''} = ${fmtN(Math.round(x.perDose))} mg/ครั้ง ÷ ${fmtN(D.c)} mg/ml = ${fmtN(Math.round(x.ml*100)/100)} ml → ครั้งละ ${fmtN(x.mr)} ml ${fTxt} (ได้ ${fmtN(Math.round(x.gk*10)/10)} ${lab})`);
-  const copy=`${D.n} · น้ำหนัก ${fmtN(kg)} kg\n${txt.join('\n')}\nหมายเหตุ: ${D.note}`;
+  const m10=mk=>Math.round((D.per==='day'?mk*10/nF:mk*10)/D.c*100)/100, perKg=mk=>Math.round(m10(mk)/10*1000)/1000;
+  const rule=`สูตรจำ (เทียบ 10 kg): ${[D.lo,D.hi].filter((v,i,a)=>a.indexOf(v)===i).map(mk=>`${fmtN(mk)} ${lab} → 10 kg = ${fmtN(m10(mk))} ml/ครั้ง (= น้ำหนัก × ${fmtN(perKg(mk))} ml)`).join(' · ')}`;
+  const copy=`${D.n} · น้ำหนัก ${fmtN(kg)} kg\n${txt.join('\n')}\n${rule}\nหมายเหตุ: ${D.note}`;
   o.innerHTML=`<div style="font-size:1.15rem;margin:6px 0">ครั้งละ <b style="color:var(--accent);font-size:1.4rem">${L.map(x=>fmtN(x.mr)).join(' – ')} ml</b> ${esc(fTxt)}</div><pre style="white-space:pre-wrap;font:inherit;background:var(--soft,#f6f7fb);border:1px solid var(--line,#ddd);border-radius:8px;padding:8px;margin:0">${esc(copy)}</pre><button type="button" class="btn sm" id="pfCp" style="margin-top:6px">📋 คัดลอก</button> <span class="hint" id="pfCpM"></span>`;
   $('pfCp').onclick=()=>{ const ok=()=>{ $('pfCpM').textContent='คัดลอกแล้ว'; setTimeout(()=>$('pfCpM').textContent='',1500); }; (navigator.clipboard?navigator.clipboard.writeText(copy):Promise.reject()).then(ok,()=>{ const ta=document.createElement('textarea'); ta.value=copy; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }); }; }
 (function(){ const anchor=$('lpPaste'); if(!anchor) return; const card=anchor.closest('.panel')||anchor.parentElement;

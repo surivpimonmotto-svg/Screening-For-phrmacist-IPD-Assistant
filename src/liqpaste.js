@@ -23,6 +23,7 @@ function lpRender(){ const out=$('lpOut'); if(!out) return; if(!lpRows.length){ 
     const blk=(its.find(it=>/^ผล\s+:/m.test(it.txt))||{}).txt||'', bl=k=>((blk.match(new RegExp('^'+k+'\\s*:\\s*(.+)$','m'))||[])[1]||'').trim();
     const crs=bl('คอร์ส').split(' · ')[0].replace(/^(\d+(?:\.\d+)?\s*วัน)\s*→\s*/,'คอร์ส $1 '), why=[bl('ผล'),crs].filter(Boolean), calcL=bl('คำนวณ');
     const nm=c.x?c.x.name:(sig?r.raw.replace(sig,''):r.raw).trim().slice(0,60), cpTxt=[`${nm} ${sig||''}`.trim(),calcL&&`คำนวณ: ${calcL}`,why.length&&`ผล: ${why.join(' · ')}`].filter(Boolean).join('\n');
+    { const pc=+((bl('ผลิตภัณฑ์').match(/=\s*([\d.]+)\s*mg\/ml/)||[])[1]||0); if(pc>0&&c.conc>0&&c.ml!=null&&Math.abs(pc-c.conc)/pc>0.05){ c.conc=pc; c.amt=c.ml*pc; } }   // ยาผสม (เช่น Augmentin 457) คิดเฉพาะตัวยาหลัก (amoxicillin 80 mg/ml) ให้ตรงกับเกณฑ์
     const L=[]; L.push(['คำสั่ง',esc(sig||r.raw)]);
     if(r._lpMulti) L.push(['หมายเหตุ',`<span class="hint">ไม่ระบุความแรง — ใช้ ${esc(c.x.name)} (มี ${r._lpMulti.length} ขนาด: ${esc(r._lpMulti.join(' / '))})</span>`]);
     L.push(['ความแรง',c.conc?(u==='mg'&&c.conc<0.1?`${fmtN(r1(c.conc*1000))} mcg/ml`:`${fmtN(c.conc)} ${esc(u)}/ml`):'<span class="hint">ไม่ทราบความแรง — เลือกยาในเครื่องคำนวณด้านล่าง</span>']);

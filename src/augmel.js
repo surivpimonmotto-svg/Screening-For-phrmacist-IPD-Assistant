@@ -8,7 +8,16 @@ function isMelio(pt,rows){ return !!pt.melio||MEL_RE.test(((($('paste')||{}).val
 evaluate=(orig=>function(row,pt,rows){
   const r=orig(row,pt,rows);
   if(row.drugId!=='augpo') return r;
-  const d=r.drug||{}, f=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(!f||f[3]==='ml') return r;   // เฉพาะยาเม็ด
+  const d=r.drug||{}, f=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(!f) return r;
+  if(f[3]==='ml'){   // ยาน้ำ: ตรวจ clavulanate mg/kg/วัน (7:1 ≤10 · 4:1 ≤15)
+    const p=pedsOf(d,row), bw=+pt.dw||+pt.bw||0; if(!p||!p.clavMl||!(r.D>0)||!(row.F>0)||!(bw>0)) return r;
+    const ml=r.D/f[2], clavDay=ml*p.clavMl*row.F, ck=clavDay/bw, ak=r.D*row.F/bw, r1=x=>fmtN(Math.round(x*10)/10);
+    const over=ck>p.clavMax*1.05;
+    r.items.push({lvl:over?'flag':'info',txt:`Augmentin ยาน้ำ — clavulanate ${r1(ml)} ml × ${p.clavMl} mg/ml × ${row.F} ครั้ง = ${r1(clavDay)} mg/วัน = ${r1(ck)} mg/kg/วัน (เพดาน ${p.clavMax}) · amoxicillin ${r1(ak)} mg/kg/วัน`+
+      (over?`\n→ clavulanate เกินเพดาน เสี่ยงท้องเสีย · ถ้าต้องการ amoxicillin ขนาดสูง (80–90 mg/kg/วัน) ให้คง Augmentin ที่ ≤45 mg/kg/วัน แล้วเสริม amoxicillin เดี่ยว`:'')+
+      `\nยาผสมน้ำแล้วเก็บตู้เย็น ใช้ภายใน 7 วัน`});
+    r.status=r.items.some(i=>i.lvl==='flag')?'flag':r.items.some(i=>i.lvl==='warn')?'warn':r.status==='none'?'ok':r.status;
+    return r; }
   const per=+f[2], clavTab=125, D=r.D, T=r.T; if(!(D>0)) return r;
   const tabs=Math.round(D/per*100)/100, F=T>0?Math.round(T/D):null, clav=tabs*clavTab, kg=+pt.bw||0;
   const tabNm=per===875?'1 g (875/125)':'625 mg (500/125)', add=(l,t)=>r.items.push({lvl:l,txt:t}), n=x=>fmtN(Math.round(x));

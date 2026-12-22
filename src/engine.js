@@ -227,7 +227,8 @@ function parseLine(raw){
       if(dv) sig=sig.replace(dv[0],' '); if(dr) sig=sig.replace(dr[0],' '); if(dm) sig=sig.replace(dm[0],' '); } }
   if(row.stated) sig=sig.replace(row.stated.raw,' ');
   const vol=sig.match(/(?<![\/\d.])(\d+(?:\.\d+)?|\d*[½¼¾])\s*(ml|cc|ซีซี|มล)(?![a-z])/i), tsp=sig.match(/(\d+(?:\.\d+)?|\d*[½¼¾])\s*ช้อนชา/);
-  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses)(?![a-z])/i);
+  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses)(?![a-z])/i)
+    ||sig.match(/(?:สูด|พ่น|กด)(?:ยา)?\s*(\d+)\s*(?:ครั้ง|ที|กด|puffs?)(?!\s*(?:\/|ต่อ)\s*วัน)/i);   // "สูด 2 ครั้ง วันละ 2 ครั้ง" = 2 สูดต่อครั้ง
   const rngC=sig.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|ช้อนชา|ml|cc)/i);
   if(rngC){row.issues.push(`สั่งเป็นช่วง ${rngC[1]}-${rngC[2]} — ตรวจที่ขนาดสูงสุด`);}
   if(rngC&&!mgkg){const n=+rngC[2],u=rngC[3].toLowerCase(); if(u==='ช้อนชา'){row.doseVal=n*5;row.doseUnit='ml';} else if(u==='ml'||u==='cc'){row.doseVal=n;row.doseUnit='ml';} else {row.doseVal=n;row.doseUnit='unit';}}
@@ -610,7 +611,7 @@ function evalPed(d,row,D,F,pt,add,res){
     else add('warn',`Vitamin D: ${tTxt} อยู่ระหว่างขนาดป้องกัน (${b[2]}) และขนาดรักษา (${b[3]}) — ยืนยันข้อบ่งใช้`);
     const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(form&&form[3]==='ml') add('info',`${b[2]} IU = ${r1(b[2]/form[2])} ml · ${b[3]} IU = ${r1(b[3]/form[2])} ml`);
     return; }
-  const p=d.peds, bw=pt.dw||+pt.bw; if(!(bw>0)){add('warn','ต้องใส่น้ำหนัก');return}
+  const p=pedsOf(d,row), bw=pt.dw||+pt.bw; if(!(bw>0)){add('warn','ต้องใส่น้ำหนัก');return}
   const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null, mlPer=form&&form[3]==='ml'?form[2]:null;
   const uu=(d.unit||'mg').replace(/^mg.*/,'mg'); const per=p.type==='dose'?D/bw:D*F/bw, lab=p.type==='dose'?`${uu}/kg/ครั้ง`:`${uu}/kg/วัน`;
   const [a,b]=p.kg, hi=p.kgHi||b;
@@ -626,6 +627,9 @@ function evalPed(d,row,D,F,pt,add,res){
   if(p.maxKgDay&&D*F/bw>p.maxKgDay*1.05) add('flag',`เกิน max ${p.maxKgDay} mg/kg/วัน`);
   if(mlPer&&!/drop/i.test(form[1])){const ml=D/mlPer; const q=Math.round(ml/1.25)*1.25; if(ml>=1.25&&Math.abs(ml-q)>0.15&&Math.abs(ml*2-Math.round(ml*2))>0.05) add('info',`ปริมาตร ${r1(ml)} ml/ครั้ง — ตวงยาก ปัดเป็น ${r1(q)} ml (¼ ช้อนชา = 1.25 ml)`); }
 }
+/* กฎเด็กแยกตามรูปแบบยา (เช่น Augmentin 457 vs 156 สัดส่วน clavulanate ต่างกัน) */
+function pedsOf(d,row){ const p=d&&d.peds; if(!p) return p; const f=p.byForm&&row&&row.formIdx>=0?p.byForm[row.formIdx]:null; return f?{...p,...f}:p; }
+
 
 function warfDI(row,rows){ const out=[];
   for(const r of rows){ if(r===row||r.drugId==='warfarin') continue;

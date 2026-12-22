@@ -37,7 +37,10 @@ const KB=[
  forms:[[/1\s*g|1000|875/i,'1 g tab (875/125)',875],[/625/,'625 mg tab (500/125)',500],[/457/,'457 mg/5 ml susp (amox 400)',80,'ml'],[/228/,'228 mg/5 ml susp (amox 200)',40,'ml'],[/156/,'156 mg/5 ml susp (amox 125)',25,'ml']],
  renal:{bands:[B(30,999,'500/125 mg q8h หรือ 875/125 mg q12h (ไม่ต้องปรับ)',875,1750,{rx:'Augmentin 1 g 1x2 pc หรือ Amoksiklav 625 mg 1x3 pc'}),B(10,30,'250-500 mg (amox) q12h — ห้ามใช้เม็ด 1 g (875 mg)',500,1000,{rx:'Amoksiklav 625 mg 1x2 pc (ห้ามใช้เม็ด 1 g)'}),B(0,10,'250-500 mg (amox) q24h',500,500,{rx:'Amoksiklav 625 mg 1x1 pc (ห้ามใช้เม็ด 1 g)'})],
   HD:M('250-500 mg (amox) q24h (+ extra dose AD)',500,500,{rx:'Amoksiklav 625 mg 1x1 หลังฟอก (วันฟอกให้หลังฟอก) ห้ามใช้เม็ด 1 g'}),CAPD:{txt:'ไม่มีข้อมูล',nodata:true},CRRT:{txt:'ไม่มีข้อมูล',nodata:true},hdNote:HDN.extra},
- peds:{type:'day',kg:[25,45],kgHi:90,note:'Sinusitis 45, Otitis media 90 mg/kg/day (ของ amoxicillin) q12h',src:SRC_PED},src:SRC_RENAL},
+ peds:{type:'day',kg:[25,45],kgHi:90,note:'Sinusitis 45, Otitis media 90 mg/kg/day (ของ amoxicillin) q12h',src:SRC_PED,
+  byForm:{2:{kg:[25,45],kgHi:70,clavMl:11.4,clavMax:10,note:'ขวด 7:1 (400/57) แบ่ง 2 ครั้ง · ขนาดสูง 45–70 mg/kg/วัน (clavulanate ≤10 mg/kg/วัน) ใช้ได้ใน otitis media, sinusitis, LRTI · ถ้าต้องการ 80–90 mg/kg/วัน ห้ามเพิ่มขวดนี้ ให้เสริม amoxicillin เดี่ยว',src:'Augmentin 400/57 SmPC (EMC/HPRA) · '+SRC_PED},
+   3:{kg:[25,45],kgHi:70,clavMl:5.7,clavMax:10,note:'ขวด 7:1 (200/28.5) แบ่ง 2 ครั้ง · ขนาดสูง 45–70 mg/kg/วัน (clavulanate ≤10 mg/kg/วัน) ใช้ได้ใน otitis media, sinusitis, LRTI',src:'Augmentin 7:1 SmPC · '+SRC_PED},
+   4:{kg:[20,40],kgHi:60,clavMl:6.25,clavMax:15,note:'ขวด 4:1 (125/31.25) แบ่ง 3 ครั้ง · ขนาดสูงถึง 60 mg/kg/วัน (clavulanate ≤15 mg/kg/วัน) · melioidosis 20 mg/kg/ครั้ง ทุก 8 ชม.',src:'Augmentin 4:1 SmPC · '+SRC_PED}}},src:SRC_RENAL},
 
 {id:'ampi',name:'Ampicillin IV',match:/ampicillin(?!.*sulb)/i,fam:'penicillin',unit:'mg',forms:[[/1\s*g/i,'1 g vial',1000,'vial'],[/500/,'500 mg vial',500,'vial']],
  renal:{bands:[B(50,999,'1-2 g q4-6h (max 12 g/day)',2000,12000),B(30,50,'1-2 g q6-8h',2000,[6000,8000]),B(10,30,'1-2 g q8-12h',2000,[4000,6000]),B(0,10,'1-2 g q12h',2000,4000)],

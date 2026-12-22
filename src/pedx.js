@@ -41,7 +41,7 @@ evaluate=(orig=>function(row,pt,rows){
     else add('ok',`ขนาดที่สั่งตรงกับ ${w} mg/kg/วัน ที่เขียนในคำสั่ง`); }
   else if(mk&&!(bw>0)) add('warn',`คำสั่งเขียน ${mk[1]} mg/kg/วัน — ใส่น้ำหนักเพื่อตรวจว่าขนาดที่สั่งตรงหรือไม่`);
   // ---- ขั้นตอนคำนวณ (ยาที่มีกฎเด็ก)
-  if(d.peds&&d.peds.kg&&r.D!=null&&row.F&&bw>0){ const p=d.peds, F=row.F, u=(d.unit||'mg').replace(/^mg.*/,'mg'), lab=p.type==='dose'?'mg/kg/ครั้ง':'mg/kg/วัน';
+  if(d.peds&&d.peds.kg&&r.D!=null&&row.F&&bw>0){ const p=pedsOf(d,row), F=row.F, u=(d.unit||'mg').replace(/^mg.*/,'mg'), lab=p.type==='dose'?'mg/kg/ครั้ง':'mg/kg/วัน';
     const [a,b]=p.kg, perKg=p.type==='dose'?r.D/bw:r.D*F/bw, dayLo=p.type==='dose'?a*bw*F:a*bw, dayHi=p.type==='dose'?b*bw*F:b*bw;
     const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null, mlPer=form&&form[3]==='ml'?form[2]:null, rg=(x,y)=>x===y?fmtN(x):`${fmtN(x)}–${fmtN(y)}`;
     const st=perKg>(p.kgHi||b)*1.1?'สูงเกินขนาดสูงสุด':perKg>b*1.1?'สูงกว่าช่วงปกติ':perKg<a*0.9?'ต่ำกว่าช่วงปกติ':'อยู่ในช่วง';
@@ -50,7 +50,7 @@ evaluate=(orig=>function(row,pt,rows){
     const S=[`ผลิตภัณฑ์ : ${fName||'–'}${mlPer&&!new RegExp(fmtN(mlPer)+'\\s*mg\\s*/\\s*ml','i').test(fName)?` = ${conc}`:''}`,
      `คำนวณ    : ${mlPer?`${fmtN(ml)} ml × ${conc} = `:''}${fmtN(r.D)} ${u}/ครั้ง × ${fmtN(F)} ครั้ง/วัน = ${fmtN(r.T)} ${u}/วัน ÷ ${fmtN(bw)} kg${P.dw&&+P.dw!==+P.bw?' (น้ำหนักที่ใช้คำนวณ)':''} = ${fmtN(Math.round(perKg*100)/100)} ${lab}`,
      `ขนาดแนะนำ : ${rg(a,b)} ${lab} × ${fmtN(bw)} kg = ${rg(Math.round(dayLo*10)/10,Math.round(dayHi*10)/10)} ${u}/วัน${F>1?` = ${rg(Math.round(dayLo/F*10)/10,Math.round(dayHi/F*10)/10)} ${u}/ครั้ง`:''}${mlPer?` (${rg(Math.round(dayLo/F/mlPer*10)/10,Math.round(dayHi/F/mlPer*10)/10)} ml/ครั้ง)`:''}${p.max?` · สูงสุด ${fmtN(p.max)} ${u}/วัน`:''}${p.note?` · ${p.note}`:''}`,
-     `ผล       : ${ok?`✓ เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} อยู่ในช่วงขนาดแนะนำ ${rg(a,b)} ${lab}`:`✗ ไม่เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (${rg(a,b)} ${lab})`}`,
+     `ผล       : ${ok?`✓ เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} อยู่ในช่วงขนาดแนะนำ ${rg(a,b)} ${lab}`:st==='สูงกว่าช่วงปกติ'&&(p.kgHi||b)>b?`⚠ ขนาดสูง ${fmtN(Math.round(perKg*100)/100)} ${lab} เกินช่วงปกติ ${rg(a,b)} แต่ไม่เกินขนาดสูงสุด ${fmtN(p.kgHi)} ${lab} — ใช้ได้เฉพาะข้อบ่งใช้ (ดูหมายเหตุ) ยืนยันกับแพทย์`:`✗ ไม่เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (ปกติ ${rg(a,b)} ${lab}${(p.kgHi||b)>b?` · สูงสุด ${fmtN(p.kgHi)}`:''})`}`,
      `อ้างอิง   : ${p.src||SRC_PED}`];
     tb.forEach((x,j)=>S.splice(S.length-1,0,`ตาราง รพ.  : ${x.t.lab} ${x.col} kg → ${x.v} ${x.t.u}/ครั้ง ${j?'':x.near}`.trimEnd()));
     r.items=r.items.filter(i=>!/^เด็ก:\s*[\d.,]+\s*mg\/kg\/(วัน|ครั้ง)\s*อยู่ในช่วง/.test(i.txt));

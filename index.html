@@ -1286,7 +1286,10 @@ const KB=[
  forms:[[/1\s*g|1000|875/i,'1 g tab (875/125)',875],[/625/,'625 mg tab (500/125)',500],[/457/,'457 mg/5 ml susp (amox 400)',80,'ml'],[/228/,'228 mg/5 ml susp (amox 200)',40,'ml'],[/156/,'156 mg/5 ml susp (amox 125)',25,'ml']],
  renal:{bands:[B(30,999,'500/125 mg q8h หรือ 875/125 mg q12h (ไม่ต้องปรับ)',875,1750,{rx:'Augmentin 1 g 1x2 pc หรือ Amoksiklav 625 mg 1x3 pc'}),B(10,30,'250-500 mg (amox) q12h — ห้ามใช้เม็ด 1 g (875 mg)',500,1000,{rx:'Amoksiklav 625 mg 1x2 pc (ห้ามใช้เม็ด 1 g)'}),B(0,10,'250-500 mg (amox) q24h',500,500,{rx:'Amoksiklav 625 mg 1x1 pc (ห้ามใช้เม็ด 1 g)'})],
   HD:M('250-500 mg (amox) q24h (+ extra dose AD)',500,500,{rx:'Amoksiklav 625 mg 1x1 หลังฟอก (วันฟอกให้หลังฟอก) ห้ามใช้เม็ด 1 g'}),CAPD:{txt:'ไม่มีข้อมูล',nodata:true},CRRT:{txt:'ไม่มีข้อมูล',nodata:true},hdNote:HDN.extra},
- peds:{type:'day',kg:[25,45],kgHi:90,note:'Sinusitis 45, Otitis media 90 mg/kg/day (ของ amoxicillin) q12h',src:SRC_PED},src:SRC_RENAL},
+ peds:{type:'day',kg:[25,45],kgHi:90,note:'Sinusitis 45, Otitis media 90 mg/kg/day (ของ amoxicillin) q12h',src:SRC_PED,
+  byForm:{2:{kg:[25,45],kgHi:70,clavMl:11.4,clavMax:10,note:'ขวด 7:1 (400/57) แบ่ง 2 ครั้ง · ขนาดสูง 45–70 mg/kg/วัน (clavulanate ≤10 mg/kg/วัน) ใช้ได้ใน otitis media, sinusitis, LRTI · ถ้าต้องการ 80–90 mg/kg/วัน ห้ามเพิ่มขวดนี้ ให้เสริม amoxicillin เดี่ยว',src:'Augmentin 400/57 SmPC (EMC/HPRA) · '+SRC_PED},
+   3:{kg:[25,45],kgHi:70,clavMl:5.7,clavMax:10,note:'ขวด 7:1 (200/28.5) แบ่ง 2 ครั้ง · ขนาดสูง 45–70 mg/kg/วัน (clavulanate ≤10 mg/kg/วัน) ใช้ได้ใน otitis media, sinusitis, LRTI',src:'Augmentin 7:1 SmPC · '+SRC_PED},
+   4:{kg:[20,40],kgHi:60,clavMl:6.25,clavMax:15,note:'ขวด 4:1 (125/31.25) แบ่ง 3 ครั้ง · ขนาดสูงถึง 60 mg/kg/วัน (clavulanate ≤15 mg/kg/วัน) · melioidosis 20 mg/kg/ครั้ง ทุก 8 ชม.',src:'Augmentin 4:1 SmPC · '+SRC_PED}}},src:SRC_RENAL},
 
 {id:'ampi',name:'Ampicillin IV',match:/ampicillin(?!.*sulb)/i,fam:'penicillin',unit:'mg',forms:[[/1\s*g/i,'1 g vial',1000,'vial'],[/500/,'500 mg vial',500,'vial']],
  renal:{bands:[B(50,999,'1-2 g q4-6h (max 12 g/day)',2000,12000),B(30,50,'1-2 g q6-8h',2000,[6000,8000]),B(10,30,'1-2 g q8-12h',2000,[4000,6000]),B(0,10,'1-2 g q12h',2000,4000)],
@@ -2211,7 +2214,8 @@ function parseLine(raw){
       if(dv) sig=sig.replace(dv[0],' '); if(dr) sig=sig.replace(dr[0],' '); if(dm) sig=sig.replace(dm[0],' '); } }
   if(row.stated) sig=sig.replace(row.stated.raw,' ');
   const vol=sig.match(/(?<![\/\d.])(\d+(?:\.\d+)?|\d*[½¼¾])\s*(ml|cc|ซีซี|มล)(?![a-z])/i), tsp=sig.match(/(\d+(?:\.\d+)?|\d*[½¼¾])\s*ช้อนชา/);
-  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses)(?![a-z])/i);
+  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses)(?![a-z])/i)
+    ||sig.match(/(?:สูด|พ่น|กด)(?:ยา)?\s*(\d+)\s*(?:ครั้ง|ที|กด|puffs?)(?!\s*(?:\/|ต่อ)\s*วัน)/i);   // "สูด 2 ครั้ง วันละ 2 ครั้ง" = 2 สูดต่อครั้ง
   const rngC=sig.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|ช้อนชา|ml|cc)/i);
   if(rngC){row.issues.push(`สั่งเป็นช่วง ${rngC[1]}-${rngC[2]} — ตรวจที่ขนาดสูงสุด`);}
   if(rngC&&!mgkg){const n=+rngC[2],u=rngC[3].toLowerCase(); if(u==='ช้อนชา'){row.doseVal=n*5;row.doseUnit='ml';} else if(u==='ml'||u==='cc'){row.doseVal=n;row.doseUnit='ml';} else {row.doseVal=n;row.doseUnit='unit';}}
@@ -2594,7 +2598,7 @@ function evalPed(d,row,D,F,pt,add,res){
     else add('warn',`Vitamin D: ${tTxt} อยู่ระหว่างขนาดป้องกัน (${b[2]}) และขนาดรักษา (${b[3]}) — ยืนยันข้อบ่งใช้`);
     const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(form&&form[3]==='ml') add('info',`${b[2]} IU = ${r1(b[2]/form[2])} ml · ${b[3]} IU = ${r1(b[3]/form[2])} ml`);
     return; }
-  const p=d.peds, bw=pt.dw||+pt.bw; if(!(bw>0)){add('warn','ต้องใส่น้ำหนัก');return}
+  const p=pedsOf(d,row), bw=pt.dw||+pt.bw; if(!(bw>0)){add('warn','ต้องใส่น้ำหนัก');return}
   const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null, mlPer=form&&form[3]==='ml'?form[2]:null;
   const uu=(d.unit||'mg').replace(/^mg.*/,'mg'); const per=p.type==='dose'?D/bw:D*F/bw, lab=p.type==='dose'?`${uu}/kg/ครั้ง`:`${uu}/kg/วัน`;
   const [a,b]=p.kg, hi=p.kgHi||b;
@@ -2610,6 +2614,9 @@ function evalPed(d,row,D,F,pt,add,res){
   if(p.maxKgDay&&D*F/bw>p.maxKgDay*1.05) add('flag',`เกิน max ${p.maxKgDay} mg/kg/วัน`);
   if(mlPer&&!/drop/i.test(form[1])){const ml=D/mlPer; const q=Math.round(ml/1.25)*1.25; if(ml>=1.25&&Math.abs(ml-q)>0.15&&Math.abs(ml*2-Math.round(ml*2))>0.05) add('info',`ปริมาตร ${r1(ml)} ml/ครั้ง — ตวงยาก ปัดเป็น ${r1(q)} ml (¼ ช้อนชา = 1.25 ml)`); }
 }
+/* กฎเด็กแยกตามรูปแบบยา (เช่น Augmentin 457 vs 156 สัดส่วน clavulanate ต่างกัน) */
+function pedsOf(d,row){ const p=d&&d.peds; if(!p) return p; const f=p.byForm&&row&&row.formIdx>=0?p.byForm[row.formIdx]:null; return f?{...p,...f}:p; }
+
 
 function warfDI(row,rows){ const out=[];
   for(const r of rows){ if(r===row||r.drugId==='warfarin') continue;
@@ -5879,7 +5886,7 @@ evaluate=(orig=>function(row,pt,rows){
     else add('ok',`ขนาดที่สั่งตรงกับ ${w} mg/kg/วัน ที่เขียนในคำสั่ง`); }
   else if(mk&&!(bw>0)) add('warn',`คำสั่งเขียน ${mk[1]} mg/kg/วัน — ใส่น้ำหนักเพื่อตรวจว่าขนาดที่สั่งตรงหรือไม่`);
   // ---- ขั้นตอนคำนวณ (ยาที่มีกฎเด็ก)
-  if(d.peds&&d.peds.kg&&r.D!=null&&row.F&&bw>0){ const p=d.peds, F=row.F, u=(d.unit||'mg').replace(/^mg.*/,'mg'), lab=p.type==='dose'?'mg/kg/ครั้ง':'mg/kg/วัน';
+  if(d.peds&&d.peds.kg&&r.D!=null&&row.F&&bw>0){ const p=pedsOf(d,row), F=row.F, u=(d.unit||'mg').replace(/^mg.*/,'mg'), lab=p.type==='dose'?'mg/kg/ครั้ง':'mg/kg/วัน';
     const [a,b]=p.kg, perKg=p.type==='dose'?r.D/bw:r.D*F/bw, dayLo=p.type==='dose'?a*bw*F:a*bw, dayHi=p.type==='dose'?b*bw*F:b*bw;
     const form=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null, mlPer=form&&form[3]==='ml'?form[2]:null, rg=(x,y)=>x===y?fmtN(x):`${fmtN(x)}–${fmtN(y)}`;
     const st=perKg>(p.kgHi||b)*1.1?'สูงเกินขนาดสูงสุด':perKg>b*1.1?'สูงกว่าช่วงปกติ':perKg<a*0.9?'ต่ำกว่าช่วงปกติ':'อยู่ในช่วง';
@@ -5888,7 +5895,7 @@ evaluate=(orig=>function(row,pt,rows){
     const S=[`ผลิตภัณฑ์ : ${fName||'–'}${mlPer&&!new RegExp(fmtN(mlPer)+'\\s*mg\\s*/\\s*ml','i').test(fName)?` = ${conc}`:''}`,
      `คำนวณ    : ${mlPer?`${fmtN(ml)} ml × ${conc} = `:''}${fmtN(r.D)} ${u}/ครั้ง × ${fmtN(F)} ครั้ง/วัน = ${fmtN(r.T)} ${u}/วัน ÷ ${fmtN(bw)} kg${P.dw&&+P.dw!==+P.bw?' (น้ำหนักที่ใช้คำนวณ)':''} = ${fmtN(Math.round(perKg*100)/100)} ${lab}`,
      `ขนาดแนะนำ : ${rg(a,b)} ${lab} × ${fmtN(bw)} kg = ${rg(Math.round(dayLo*10)/10,Math.round(dayHi*10)/10)} ${u}/วัน${F>1?` = ${rg(Math.round(dayLo/F*10)/10,Math.round(dayHi/F*10)/10)} ${u}/ครั้ง`:''}${mlPer?` (${rg(Math.round(dayLo/F/mlPer*10)/10,Math.round(dayHi/F/mlPer*10)/10)} ml/ครั้ง)`:''}${p.max?` · สูงสุด ${fmtN(p.max)} ${u}/วัน`:''}${p.note?` · ${p.note}`:''}`,
-     `ผล       : ${ok?`✓ เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} อยู่ในช่วงขนาดแนะนำ ${rg(a,b)} ${lab}`:`✗ ไม่เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (${rg(a,b)} ${lab})`}`,
+     `ผล       : ${ok?`✓ เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} อยู่ในช่วงขนาดแนะนำ ${rg(a,b)} ${lab}`:st==='สูงกว่าช่วงปกติ'&&(p.kgHi||b)>b?`⚠ ขนาดสูง ${fmtN(Math.round(perKg*100)/100)} ${lab} เกินช่วงปกติ ${rg(a,b)} แต่ไม่เกินขนาดสูงสุด ${fmtN(p.kgHi)} ${lab} — ใช้ได้เฉพาะข้อบ่งใช้ (ดูหมายเหตุ) ยืนยันกับแพทย์`:`✗ ไม่เหมาะสม เพราะ ${fmtN(Math.round(perKg*100)/100)} ${lab} ${st} (ปกติ ${rg(a,b)} ${lab}${(p.kgHi||b)>b?` · สูงสุด ${fmtN(p.kgHi)}`:''})`}`,
      `อ้างอิง   : ${p.src||SRC_PED}`];
     tb.forEach((x,j)=>S.splice(S.length-1,0,`ตาราง รพ.  : ${x.t.lab} ${x.col} kg → ${x.v} ${x.t.u}/ครั้ง ${j?'':x.near}`.trimEnd()));
     r.items=r.items.filter(i=>!/^เด็ก:\s*[\d.,]+\s*mg\/kg\/(วัน|ครั้ง)\s*อยู่ในช่วง/.test(i.txt));
@@ -6249,7 +6256,16 @@ function isMelio(pt,rows){ return !!pt.melio||MEL_RE.test(((($('paste')||{}).val
 evaluate=(orig=>function(row,pt,rows){
   const r=orig(row,pt,rows);
   if(row.drugId!=='augpo') return r;
-  const d=r.drug||{}, f=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(!f||f[3]==='ml') return r;   // เฉพาะยาเม็ด
+  const d=r.drug||{}, f=d.forms&&row.formIdx>=0?d.forms[row.formIdx]:null; if(!f) return r;
+  if(f[3]==='ml'){   // ยาน้ำ: ตรวจ clavulanate mg/kg/วัน (7:1 ≤10 · 4:1 ≤15)
+    const p=pedsOf(d,row), bw=+pt.dw||+pt.bw||0; if(!p||!p.clavMl||!(r.D>0)||!(row.F>0)||!(bw>0)) return r;
+    const ml=r.D/f[2], clavDay=ml*p.clavMl*row.F, ck=clavDay/bw, ak=r.D*row.F/bw, r1=x=>fmtN(Math.round(x*10)/10);
+    const over=ck>p.clavMax*1.05;
+    r.items.push({lvl:over?'flag':'info',txt:`Augmentin ยาน้ำ — clavulanate ${r1(ml)} ml × ${p.clavMl} mg/ml × ${row.F} ครั้ง = ${r1(clavDay)} mg/วัน = ${r1(ck)} mg/kg/วัน (เพดาน ${p.clavMax}) · amoxicillin ${r1(ak)} mg/kg/วัน`+
+      (over?`\n→ clavulanate เกินเพดาน เสี่ยงท้องเสีย · ถ้าต้องการ amoxicillin ขนาดสูง (80–90 mg/kg/วัน) ให้คง Augmentin ที่ ≤45 mg/kg/วัน แล้วเสริม amoxicillin เดี่ยว`:'')+
+      `\nยาผสมน้ำแล้วเก็บตู้เย็น ใช้ภายใน 7 วัน`});
+    r.status=r.items.some(i=>i.lvl==='flag')?'flag':r.items.some(i=>i.lvl==='warn')?'warn':r.status==='none'?'ok':r.status;
+    return r; }
   const per=+f[2], clavTab=125, D=r.D, T=r.T; if(!(D>0)) return r;
   const tabs=Math.round(D/per*100)/100, F=T>0?Math.round(T/D):null, clav=tabs*clavTab, kg=+pt.bw||0;
   const tabNm=per===875?'1 g (875/125)':'625 mg (500/125)', add=(l,t)=>r.items.push({lvl:l,txt:t}), n=x=>fmtN(Math.round(x));
@@ -7035,7 +7051,7 @@ function lpRead(){ lpRows=joinLines(($('lpPaste').value||'').split(/\n/)).map(pa
 /* ---------- หาขนาดยาน้ำเด็กจากน้ำหนัก (ใช้บ่อย) — ปัดเป็น 0.5 ml ----------
    per:'day' = mg/kg/วัน แบ่งตามความถี่ · per:'dose' = mg/kg/ครั้ง · ที่มา: ขนาดยาที่ใช้บ่อยในเด็ก DIS 2568 / ฉลากยา */
 const PF_DRUGS=[
- {k:'aug457',n:'Augmentin 457 mg/5 ml (amox 400 → 80 mg/ml)',c:80,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง · ไม่ใช้ขวดนี้ให้ถึง 90 mg/kg/วัน (clavulanate เกิน 10 mg/kg/วัน ท้องเสีย) · melioidosis ใช้ 156 mg/5 ml'},
+ {k:'aug457',n:'Augmentin 457 mg/5 ml (amox 400 → 80 mg/ml)',c:80,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง · ขนาดสูงได้ถึง 70 mg/kg/วัน ใน otitis media, sinusitis, LRTI (clavulanate 10 mg/kg/วัน) · ไม่ใช้ขวดนี้ให้ถึง 90 mg/kg/วัน (clavulanate เกิน ท้องเสีย) · melioidosis ใช้ 156 mg/5 ml'},
  {k:'aug228',n:'Augmentin 228 mg/5 ml (amox 200 → 40 mg/ml)',c:40,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง'},
  {k:'aug156',n:'Augmentin 156 mg/5 ml (amox 125 → 25 mg/ml)',c:25,lo:20,hi:40,per:'day',F:3,u:'amoxicillin',note:'20–40 mg/kg/วัน แบ่ง 3 ครั้ง · melioidosis 20 mg/kg/ครั้ง ทุก 8 ชม. (max 1,000/250 mg ต่อครั้ง)'},
  {k:'amx250',n:'Amoxicillin 250 mg/5 ml (50 mg/ml)',c:50,lo:25,hi:50,per:'day',F:3,u:'amoxicillin',note:'ปกติ 25–50 mg/kg/วัน แบ่ง 3 ครั้ง · หูชั้นกลางอักเสบ 80–90 mg/kg/วัน แบ่ง 2 ครั้ง'},

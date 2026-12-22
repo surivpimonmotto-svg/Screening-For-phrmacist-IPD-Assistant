@@ -1,7 +1,7 @@
 /* ---------- หาขนาดยาน้ำเด็กจากน้ำหนัก (ใช้บ่อย) — ปัดเป็น 0.5 ml ----------
    per:'day' = mg/kg/วัน แบ่งตามความถี่ · per:'dose' = mg/kg/ครั้ง · ที่มา: ขนาดยาที่ใช้บ่อยในเด็ก DIS 2568 / ฉลากยา */
 const PF_DRUGS=[
- {k:'aug457',n:'Augmentin 457 mg/5 ml (amox 400 → 80 mg/ml)',c:80,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง · ไม่ใช้ขวดนี้ให้ถึง 90 mg/kg/วัน (clavulanate เกิน 10 mg/kg/วัน ท้องเสีย) · melioidosis ใช้ 156 mg/5 ml'},
+ {k:'aug457',n:'Augmentin 457 mg/5 ml (amox 400 → 80 mg/ml)',c:80,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง · ขนาดสูงได้ถึง 70 mg/kg/วัน ใน otitis media, sinusitis, LRTI (clavulanate 10 mg/kg/วัน) · ไม่ใช้ขวดนี้ให้ถึง 90 mg/kg/วัน (clavulanate เกิน ท้องเสีย) · melioidosis ใช้ 156 mg/5 ml'},
  {k:'aug228',n:'Augmentin 228 mg/5 ml (amox 200 → 40 mg/ml)',c:40,lo:25,hi:45,per:'day',F:2,u:'amoxicillin',note:'ปกติ 25–45 mg/kg/วัน แบ่ง 2 ครั้ง'},
  {k:'aug156',n:'Augmentin 156 mg/5 ml (amox 125 → 25 mg/ml)',c:25,lo:20,hi:40,per:'day',F:3,u:'amoxicillin',note:'20–40 mg/kg/วัน แบ่ง 3 ครั้ง · melioidosis 20 mg/kg/ครั้ง ทุก 8 ชม. (max 1,000/250 mg ต่อครั้ง)'},
  {k:'amx250',n:'Amoxicillin 250 mg/5 ml (50 mg/ml)',c:50,lo:25,hi:50,per:'day',F:3,u:'amoxicillin',note:'ปกติ 25–50 mg/kg/วัน แบ่ง 3 ครั้ง · หูชั้นกลางอักเสบ 80–90 mg/kg/วัน แบ่ง 2 ครั้ง'},

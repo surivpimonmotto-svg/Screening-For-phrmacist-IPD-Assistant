@@ -112,7 +112,7 @@ function xaPair(a,b,o={}){
     if(B.x==='a') return {lvl:'warn',txt:'paracetamol — แบบ cross-intolerance ส่วนใหญ่ทนได้ที่ ≤500 mg ต่อครั้ง ระวังขนาดสูง'};
   }
   if(a[2]==='aed'){
-    if(A.ar&&B.ar) return {lvl:'flag',txt:`ยากันชักกลุ่ม aromatic ด้วยกัน — แพ้ข้ามได้ 40–58% ห้ามใช้${B.hla?' (HLA-B*15:02 สัมพันธ์กับ SJS/TEN)':''}`};
+    if(A.ar&&B.ar) return {lvl:'flag',txt:`ยากันชักกลุ่ม aromatic ด้วยกัน — แพ้ข้ามได้ 40–58% ห้ามใช้${B.hla?' (HLA-B*15:02 สัมพันธ์กับ SJS/TEN)':''}\n→ ทางเลือก: Valproic acid (Depakine) หรือ Levetiracetam (Keppra) — แนวทางการบริหารยากันชัก รพ. (กลุ่มห้ามใช้: Phenytoin/Dilantin, Carbamazepine, Phenobarbital, Lamotrigine)`};
     if(A.ar&&!B.ar) return {lvl:'ok',txt:'non-aromatic — ใช้แทนได้'};
     return {lvl:'ok',txt:'ไม่พบการแพ้ข้ามที่ชัดเจน'};
   }

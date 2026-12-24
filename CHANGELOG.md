@@ -2,6 +2,11 @@
 
 รูปแบบการเขียน (เพิ่มรายการใหม่ไว้ **บนสุด**):
 ```
+## v0.48.3 — เคมีบำบัด: Carboplatin + Paclitaxel · SCr ขั้นต่ำ 0.7
+- สูตรใหม่ "Carboplatin + Paclitaxel (q3w)" (Gyn Onc): Paclitaxel 175 mg/m² ก่อน + Carboplatin AUC 5 · วิธีผสม/ชุดสาย non-PVC + filter · premed · ลำดับยา
+- SCr <0.7: แสดงขนาด Carboplatin ทั้งแบบใช้ SCr จริงและ SCr 0.7 (GOG/FDA) พร้อม % ต่าง · ช่องติ๊กเลือกใช้ SCr 0.7 · เพดาน CrCl 125 (AUC × 150 mg)
+- Carboplatin AUC ≥4 เตือนยากันอาเจียนความเสี่ยงสูง (5-HT3 + dex + NK1 ± olanzapine) · หน้าแรกเตือน SCr <0.7 ด้วย
+
 ## v0.48.2 — Micafungin
 - กฎใหม่: candidemia 100 mg q24h · esophageal 150 mg · prophylaxis 50 mg (เตือนถ้าใช้ 50 mg รักษา) · ไม่ต้องปรับตามไต/HD/CRRT · ไม่ต้อง loading
 - เด็ก ≤40 kg 2–4 mg/kg/วัน (≤100 mg) · จำนวน vial/วัน · ค่าตับสูงเตือน · วิธีเตรียม (NSS/D5W 100 ml หยด 1 ชม. ป้องกันแสง)

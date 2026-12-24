@@ -1064,6 +1064,7 @@ textarea[data-pf-auto="1"]{border:2px solid #16a34a!important;background:color-m
       <div class="panel sec" style="margin:0">
         <h2>เคมีบำบัด — คำนวณขนาดตาม BSA / AUC / mg/kg</h2>
         <div class="grid2"><label class="f">สูตรยา<select id="cReg"></select></label><label class="f">Carboplatin AUC<input id="cAuc" type="number" step="0.5" value="5"></label></div>
+        <label class="hint" style="display:block;margin:4px 0"><input type="checkbox" id="cFloor"> Carboplatin: ใช้ SCr ขั้นต่ำ 0.7 mg/dL เมื่อ SCr จริงต่ำกว่า 0.7 (GOG/FDA — กันขนาดเกิน)</label>
         <label class="f">วางคำสั่งยาเคมีบำบัด (คัดลอกจาก paperless ได้เหมือนหน้าตรวจใบสั่งยา)<textarea id="cPaste" rows="4" placeholder="เช่น PACLITAXEL 300 MG INJ 250 mg + NSS 500 ml IV drip in 3 hr&#10;CARBOPLATIN (450MG/45ML) INJ 400 mg IV drip in 1 hr"></textarea></label>
         <div style="display:flex;gap:6px;align-items:center;margin:6px 0"><button type="button" id="cParse">คำนวณย้อนกลับ</button><button type="button" id="cClr">ล้าง</button><span id="cMsg" class="hint"></span></div>
         <p class="hint">ใช้ส่วนสูง น้ำหนัก CrCl และผล Lab จากแผงข้อมูลผู้ป่วย · โปรแกรมเลือกสูตรที่ตรงกับยาในคำสั่งให้ แล้วเทียบขนาดที่สั่งกับสูตร (กรอก/แก้เองในช่อง "แพทย์สั่ง" ได้)</p>

@@ -529,7 +529,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.48.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -935,6 +935,11 @@ function renderCmt(){ const pt=getPt(); const r=CHEMO_REG.find(x=>x.id===$('cReg
   head.push(`<div class="kv2">BSA (Mosteller) <b>${pt.bsa?pt.bsa.toFixed(2)+' m²':'– ใส่ส่วนสูง+น้ำหนัก'}</b> · BW <b>${pt.bw||'–'}</b> kg · CrCl <b>${pt.crcl!=null?r1(pt.crcl):'–'}</b> · ANC <b>${L.anc!=null?fmtN(Math.round(L.anc)):'–'}</b> · Plt <b>${L.plt!=null?fmtN(L.plt):'–'}</b></div>`);
   const al=[]; if(L.anc!=null&&L.anc<1500) al.push(['f',`ANC ${fmtN(Math.round(L.anc))} <1,500 — ตรวจเกณฑ์ก่อนให้ยา ⚑`]); if(L.plt!=null&&L.plt<100000) al.push(['w',`Platelet ${fmtN(L.plt)} <100,000 ⚑`]); if(L.anc==null) al.push(['','ยังไม่มี ANC — ใส่ WBC และ Neutrophil (%) ในกล่องผล Lab (แผงซ้าย)']);
   if(L.tbil!=null&&L.tbil>3) al.push(['w',`Total bilirubin ${L.tbil} — พิจารณาปรับขนาดยาที่ขับทางตับ`]);
+  if(r.d.some(x=>x[2]==='auc')){ const f=carboFloor(pt), on=$('cFloor')&&$('cFloor').checked;
+    if(f){ const a=auc, d1=a*(Math.min(pt.crcl,125)+25), d2=a*(Math.min(f.c,125)+25);
+      al.push(['w',`SCr ${f.sc} ต่ำกว่า 0.7 → CrCl สูงเกินจริงได้ · ใช้ SCr จริง: CrCl ${r1(pt.crcl)} → Carboplatin ${fmtN(Math.round(d1))} mg · ใช้ SCr 0.7: CrCl ${r1(f.c)} → ${fmtN(Math.round(d2))} mg (ต่าง ${Math.round((d1-d2)/d2*100)}%) — ตอนนี้ใช้${on?'ค่า SCr 0.7':'ค่า SCr จริง'} (ติ๊กช่องด้านบนเพื่อเปลี่ยน) · ใช้วิธีเดียวกับรอบก่อน`]); }
+    if(pt.crcl!=null&&pt.crcl>125) al.push(['w',`CrCl ${r1(pt.crcl)} >125 → ใช้ 125 (เพดาน Carboplatin AUC ${auc} = ${fmtN(auc*150)} mg)`]);
+    if(auc>=4) al.push(['w',`Carboplatin AUC ${auc} (≥4) = ความเสี่ยงอาเจียนสูง (NCCN) → ยากันอาเจียน 5-HT3 + dexamethasone + NK1 (aprepitant) ± olanzapine`]); }
   const rows=r.d.map((x,i)=>{ const [n,v,t,day,note]=x; let calc=null,basis='';
     if(t==='m2'||t==='m2day'){ basis=`${v} mg/m²${t==='m2day'?'/วัน':''}`; if(pt.bsa) calc=v*pt.bsa; }
     else if(t==='kg'){ basis=`${v} mg/kg`; if(+pt.bw>0) calc=v*pt.bw; }
@@ -982,7 +987,7 @@ function cmtParse(){
 }
 (function(){ if(!$('cReg')) return;
   $('cReg').innerHTML=[...new Set(CHEMO_REG.map(r=>r.ca))].map(ca=>`<optgroup label="${ca}">${CHEMO_REG.filter(r=>r.ca===ca).map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</optgroup>`).join('');
-  $('cReg').addEventListener('change',()=>{ cmtOrd={}; cmtF={}; cmtRaw={}; cmtExtra=[]; renderCmt(); }); $('cParse').onclick=cmtParse; $('cPaste').addEventListener('paste',()=>setTimeout(cmtParse,0)); $('cClr').onclick=()=>{$('cPaste').value='';$('cMsg').textContent='';cmtOrd={};cmtF={};cmtRaw={};cmtExtra=[];renderCmt();}; $('cAuc').addEventListener('input',renderCmt);
+  $('cFloor')&&$('cFloor').addEventListener('change',renderCmt); $('cReg').addEventListener('change',()=>{ cmtOrd={}; cmtF={}; cmtRaw={}; cmtExtra=[]; renderCmt(); }); $('cParse').onclick=cmtParse; $('cPaste').addEventListener('paste',()=>setTimeout(cmtParse,0)); $('cClr').onclick=()=>{$('cPaste').value='';$('cMsg').textContent='';cmtOrd={};cmtF={};cmtRaw={};cmtExtra=[];renderCmt();}; $('cFloor')&&$('cFloor').addEventListener('change',renderCmt); $('cAuc').addEventListener('input',renderCmt);
   $('t-cmt').addEventListener('click',renderCmt);
   ['bw','ht','scr','crclIn','age'].forEach(id=>$(id).addEventListener('input',()=>{ if(!$('p-cmt').hidden) renderCmt(); }));
 })();

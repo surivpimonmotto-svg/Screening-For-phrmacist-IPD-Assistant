@@ -164,6 +164,7 @@ const CHEMO_REG=[
  {id:'FOLFIRI',ca:'Colorectal',name:'FOLFIRI',d:[['Irinotecan',180,'m2'],['5-FU iv bolus',400,'m2','Day 1-2'],['5-FU in 22 hr',600,'m2','Day 1-2'],['Leucovorin',200,'m2','Day 1-2']]},
  {id:'CAPEOX',ca:'Colorectal',name:'CapeOx',d:[['Capecitabine',2000,'m2day','','ต่อวัน แบ่งให้วันละ 2 ครั้ง'],['Oxaliplatin',130,'m2']]},
  {id:'CISGEM',ca:'CA Bladder',name:'Cis/Gem',d:[['Gemcitabine',1000,'m2','Day 1, 8'],['Cisplatin',70,'m2','Day 1']]},
+ {id:'CP',ca:'Gyn Onc (Ovary/Endometrium/Cervix)',name:'Carboplatin + Paclitaxel (q3w)',d:[['Paclitaxel',175,'m2','Day 1 (ให้ก่อน carboplatin)','D5W 500 ml หยด 3 ชม. · ชุดสาย non-PVC + filter 0.22 µm · conc 0.3–1.2 mg/ml'],['Carboplatin',5,'auc','Day 1','D5W 250 ml หยด 1 ชม. · AUC 5–6']],note:'Premed 30 นาทีก่อน paclitaxel: dexamethasone 10–20 mg IV + H1 (CPM 10 mg) + H2 (famotidine/ranitidine) · ยากันอาเจียน: carboplatin AUC ≥4 = ความเสี่ยงอาเจียนสูง (NCCN) → 5-HT3 + dexamethasone + NK1 (aprepitant) ± olanzapine · ให้ paclitaxel ก่อน carboplatin (ลดการกดไขกระดูก) · เกณฑ์ให้ยา ANC ≥1,500 Plt ≥100,000'},
  {id:'CARBOGEM',ca:'CA Bladder',name:'Carbo/Gem',d:[['Gemcitabine',1000,'m2','Day 1, 8'],['Carboplatin',5,'auc','Day 1']]},
  {id:'CARBO5FU',ca:'CA CHCA/Stomach',name:'Carbo/5-FU',d:[['Carboplatin',5,'auc','Day 1'],['5-FU',1000,'m2','Day 1-4']]},
  {id:'CIS5FU',ca:'CA CHCA/Stomach',name:'Cis/5-FU',d:[['Cisplatin',75,'m2','Day 1'],['5-FU',1000,'m2','Day 1-4']]},
@@ -173,7 +174,8 @@ const CHEMO_MATCH=[['Doxorubicin',/doxorubicin|adriamycin/i],['Cyclophosphamide'
 const CHEMO_TOL=5; // % ต่างจากสูตรที่ยอมรับ ⚑ (ตั้งค่าได้)
 const chemoBase=n=>n.replace(/\s*\(.*$|\s+(iv|in)\b.*$/i,'').trim();
 function chemoStd(drug){ const out=[]; for(const r of CHEMO_REG) for(const x of r.d) if(chemoBase(x[0])===drug) out.push({reg:r.name,v:x[1],t:x[2],day:x[3]||'',note:x[4]||''}); return out; }
-function carboGfr(pt){ return pt.crcl!=null?Math.min(pt.crcl,125):null; }
+function carboFloor(pt){ const sc=+$('scr').value||0; return (sc>0&&sc<0.7&&pt.crcl!=null)?{sc,c:pt.crcl*sc/0.7}:null; }
+function carboGfr(pt){ if(pt.crcl==null) return null; const f=carboFloor(pt), use=f&&$('cFloor')&&$('cFloor').checked; return Math.min(use?f.c:pt.crcl,125); }
 function chemoDose(row){ // ขนาด mg ที่สั่ง (และ mg/m² ถ้าแพทย์เขียนมา)
   const raw=row.raw; const pm=raw.match(/(\d+(?:\.\d+)?)\s*mg\s*\/\s*m\s*(?:2|²)/i);
   let mg=row.doseUnit==='mg'&&+row.doseVal>0?+row.doseVal:null;
@@ -190,7 +192,8 @@ function chemoChk(row,pt,add){
   if(L.plt!=null&&L.plt<100000) add('warn',`เคมีบำบัด: Platelet ${fmtN(L.plt)} <100,000 ⚑`);
   if(L.anc==null) add('info','เคมีบำบัด: ใส่ WBC + Neutrophil (%) ในกล่องผล Lab เพื่อคำนวณ ANC');
   if(D==null){ add('info',`เคมีบำบัด: อ่านขนาด mg จากคำสั่งไม่ได้ — ตรวจในแท็บ "เคมีบำบัด"`); return true; }
-  if(drug==='Carboplatin'){ const g=carboGfr(pt); if(g==null) add('warn','เคมีบำบัด: Carboplatin ต้องใช้ CrCl (Calvert: AUC × (GFR+25))');
+  if(drug==='Carboplatin'){ const g=carboGfr(pt); { const f=carboFloor(pt); if(f){ const a=Math.round(D/(Math.min(pt.crcl,125)+25)*10)/10; add('warn',`เคมีบำบัด: SCr ${f.sc} <0.7 → CrCl สูงเกินจริงได้ · ถ้าใช้ SCr 0.7 (GOG/FDA): CrCl ${fmtN(Math.round(f.c))} → AUC ${a} = ${fmtN(Math.round(a*(Math.min(f.c,125)+25)))} mg (สั่ง ${fmtN(D)} mg) — ใช้วิธีเดียวกับรอบก่อน`); } }
+    if(g==null) add('warn','เคมีบำบัด: Carboplatin ต้องใช้ CrCl (Calvert: AUC × (GFR+25))');
     else { const auc=D/(g+25); add(auc>7.5?'warn':'info',`เคมีบำบัด: Carboplatin ${fmtN(D)} mg = AUC ${fmtN(Math.round(auc*10)/10)} (GFR ${fmtN(Math.round(g))} ใช้ CrCl cap 125 ⚑) · สูตร CMT AUC 5 = ${fmtN(Math.round(5*(g+25)))} mg — ${SRC_CMT}`); } return true; }
   if(drug==='Trastuzumab'){ if(+pt.bw>0){ const k=D/pt.bw; const m=[8,6].find(v=>Math.abs(k-v)/v*100<=CHEMO_TOL); add(m?'ok':'warn',`เคมีบำบัด: Trastuzumab ${fmtN(D)} mg = ${fmtN(Math.round(k*100)/100)} mg/kg — สูตร CMT: loading 8 mg/kg, maintenance 6 mg/kg${m?` (ตรง ${m} mg/kg)`:''}`); } else add('warn','เคมีบำบัด: ใส่น้ำหนักเพื่อคำนวณ mg/kg'); return true; }
   if(!pt.bsa){ add('warn','เคมีบำบัด: ใส่ส่วนสูง + น้ำหนัก เพื่อคำนวณ BSA'); return true; }

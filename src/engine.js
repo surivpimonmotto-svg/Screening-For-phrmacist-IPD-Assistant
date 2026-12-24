@@ -483,7 +483,8 @@ function evaluate(row,pt,rows){
     else if(iv.rate) parts.push(`rate ${iv.rate} ml/h`);
     if(parts.length) add('info','IV: '+parts.join(' · ')+' — เทียบ max conc/rate ของยา'); }
   let hit=false;
-  const tbCtx = pt.tb || rows.some(r=>['inh','rifam','emb','pza'].includes(r.drugId));
+  const tbTxt=/\b(?:TB|MDR|ELA|IRZE?|HRZE?|AFB)\b|tubercul|วัณโรค/i.test((($('paste')||{}).value||'')+' '+rows.map(r=>r.raw).join(' '));
+  const tbCtx = pt.tb || tbTxt || rows.some(r=>['inh','rifam','emb','pza'].includes(r.drugId)) || (rows.some(r=>r.drugId==='levo')&&rows.some(r=>r.drugId==='amikacin'));
   const useTB = d.tb && (!['levo','amikacin'].includes(d.id) || tbCtx);
   // ---- TB
   if(useTB && D!=null && F!=null){hit=true; evalTB(d,D,F,pt,add,res);}
@@ -501,7 +502,7 @@ function evaluate(row,pt,rows){
     else { const v0=variantsOf(d).slice(-1)[0]; const b=v0&&v0.bands&&v0.bands.find(b=>b.hi>=999&&!b.kg&&!b.avoid&&!b.nodata); if(b) cap={d:b.d,t:Array.isArray(b.t)?b.t[1]:b.t,txt:b.txt}; }
     if(cap&&((cap.d&&D>cap.d*1.05)||(cap.t&&T>cap.t*1.05))) add('warn',`เด็กได้ ${fmtN(D)} ${unitTxt(d)}/ครั้ง (${fmtN(T)}/วัน) เกินขนาดสูงสุดของผู้ใหญ่ (${cap.txt})`); }
   // ---- renal (adult)
-  else if((d.renal||d.variants)&&D!=null&&F!=null){
+  else if((d.renal||d.variants)&&D!=null&&F!=null&&!(useTB&&hit)){
     const vs=variantsOf(d);
     const evs=vs.map(v=>{const b=pickBand(v,pt);return{v,b,c:b?checkBand(b,D,T,pt):null}});
     if(evs.every(e=>!e.b)){add('warn',(vs[0].basis==='egfr'?'ไม่มี eGFR — กรอก eGFR จาก HIS หรือ อายุ+SCr':'ไม่มี CrCl — กรอก CrCl จาก HIS หรือ อายุ+น้ำหนัก+SCr')+' เพื่อตรวจขนาดยาตามไต');}
@@ -516,6 +517,7 @@ function evaluate(row,pt,rows){
         if(ATB_IDS.includes(d.id)&&!row.prn&&(row.weekly||/prophyla|ป้องกัน|\bpcp\b|\bpjp\b/i.test(row.raw))) add('info','สูตรรายสัปดาห์/ป้องกันการติดเชื้อ (prophylaxis) — ไม่ตรวจขนาดต่ำสุดสำหรับการรักษา ยืนยันข้อบ่งใช้','low');
         else if(ATB_IDS.includes(d.id)&&!row.prn){ const md=minDaily(first.b.txt); if(md){ const need=md.kg?(pt.dw?md.v*pt.dw:null):md.v;
           if(need&&T<need*0.75) add('warn',`dose อาจต่ำเกินไป: ${fmtN(T)} ${unitTxt(d)}/วัน < ขนาดต่ำสุดที่แนะนำ ${fmtN(need)}/วัน (${first.b.txt}${first.b.rx?` → สั่ง ${first.b.rx}`:''})`,'low'); } } }
+      else if(okIdx>0&&(d.cls==='aminoglycoside'||/once\s*daily/i.test(evs[okIdx].v.name))) add('ok',`${where}: ✓ ขนาดเหมาะสม ตรงกับสูตร "${evs[okIdx].v.name}" (${evs[okIdx].b.txt})`,'renal');
       else if(okIdx>0) add('warn',`${where}: ตรงกับขนาดสำหรับ "${evs[okIdx].v.name}" — ยืนยันข้อบ่งใช้ (ถ้าเป็น ${vs[0].name}: ${first.b.txt})`,'renal');
       else{
         const worst=evs.filter(e=>e.c).sort((a,b)=>LV[a.c.s]-LV[b.c.s])[0]||first;

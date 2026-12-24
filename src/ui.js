@@ -121,7 +121,9 @@ function noteRenal(P,e,r,d,pt,u){ const W=P.why.join(' '); if(!/(CrCl|eGFR|HD|CA
   const cls=(d&&(d.fam||d.cls||''))+' '+P.nm, risk=NR_RISK.find(x=>x[0].test(cls));
   const nw=[]; P.why.forEach(w=>{ const m=w.match(/^((?:CrCl|eGFR)\s*[^:]+|HD|CAPD|CRRT):\s*ขนาดต่อ(วัน|ครั้ง)\s*([\d,.]+)(\s*mg\/kg)?\s*>\s*([\d,.]+)/);
     if(m){ const a=+m[3].replace(/,/g,''), b=+m[5].replace(/,/g,''), uu=m[4]?'mg/kg':u;
-      nw.push(`${P.nm.replace(/\s*\(.*\)/,'')} ขับออกทางไตเป็นหลัก ${m[1]} ขนาดแนะนำไม่เกิน ${uu==='mg/kg'?fmtN(b)+' mg/kg':gT(b,u)}/${m[2]}`);
+      const normal=/≥\s*\d+/.test(m[1])&&/ไม่ต้องปรับ/.test(P.rec||W);
+      if(normal){ P.req='ขอพิจารณาปรับขนาดยา (เกินขนาดสูงสุด)'; nw.push(`ไตทำงานปกติ (${m[1]}) ไม่ต้องปรับตามไต แต่ขนาดสูงสุดของ ${P.nm.replace(/\s*\(.*\)/,'')} คือ ${uu==='mg/kg'?fmtN(b)+' mg/kg':gT(b,u)}/${m[2]}`); }
+      else nw.push(`${P.nm.replace(/\s*\(.*\)/,'')} ขับออกทางไตเป็นหลัก ${m[1]} ขนาดแนะนำไม่เกิน ${uu==='mg/kg'?fmtN(b)+' mg/kg':gT(b,u)}/${m[2]}`);
       nw.push(`ขนาดที่สั่ง ${uu==='mg/kg'?fmtN(a)+' mg/kg':gT(a,u)}/${m[2]} เกิน${risk?' '+risk[1]:' เสี่ยงยาสะสมและอาการไม่พึงประสงค์'}`); }
     else nw.push(w.replace(/\s*→\s*แนะนำ.*$/,'')); });
   P.why=nw;
@@ -527,7 +529,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.48.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
 $('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

@@ -363,21 +363,22 @@ textarea.pasted{border:2px solid #16a34a!important;background:#f0fdf4!important;
 @media print{.pfbar{display:none}}
 .wblank{outline:2px dashed #dc2626!important;background:#fef2f2!important}
 #ptPaste,#labPaste{min-height:120px!important}
-/* ช่องวางที่ยังว่าง: สีพื้นชัด ขอบประหนา น่าวาง (ใช้ :placeholder-shown — ช่องที่อ่านแล้วถูกล้างก็กลับเป็นสีนี้ ไม่ค้างสีเขียว) */
+/* ช่องวางที่ยังว่าง: พื้นสีสดใส ขอบทึบ + แถบสีด้านซ้าย ตัวอักษรเทาเข้ม (ไม่ขุ่น) — :placeholder-shown กลับเป็นสีนี้เมื่อช่องว่าง */
 :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown,
 textarea.pasted:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste):placeholder-shown{
-  background:#ffedd5!important;border:3px dashed #ea580c!important;color:#0f172a!important;box-shadow:inset 0 0 0 3px #fff;transition:background .15s,box-shadow .15s;cursor:text}
-#ptPaste:placeholder-shown{background:#fef3c7!important;border-color:#d97706!important}
-#labPaste:placeholder-shown{background:#dcfce7!important;border-color:#16a34a!important}
-#paste:placeholder-shown{background:#ffedd5!important;border-color:#ea580c!important;min-height:150px}
-:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:hover{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px rgba(234,88,12,.2)}
-:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:focus{border-style:solid!important;box-shadow:inset 0 0 0 3px #fff,0 0 0 5px rgba(234,88,12,.3)}
-:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#9a3412!important;opacity:.85;font-size:14.5px;font-weight:600}
-#ptPaste::placeholder{color:#92400e!important} #labPaste::placeholder{color:#166534!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#3a1d0a!important;color:#e6ecfa!important;box-shadow:inset 0 0 0 3px #0b1222}
- :root:not([data-theme="light"]) #ptPaste:placeholder-shown{background:#3a2c08!important} :root:not([data-theme="light"]) #labPaste:placeholder-shown{background:#0c2e1a!important} :root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#fed7aa!important}}
-:root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#3a1d0a!important;color:#e6ecfa!important;box-shadow:inset 0 0 0 3px #0b1222}
-:root[data-theme="dark"] #ptPaste:placeholder-shown{background:#3a2c08!important} :root[data-theme="dark"] #labPaste:placeholder-shown{background:#0c2e1a!important} :root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#fed7aa!important}
+  background:#fff7ed!important;border:2px solid #fb923c!important;border-left:8px solid #f97316!important;color:#0f172a!important;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:12px!important;transition:box-shadow .15s,background .15s;cursor:text}
+#ptPaste:placeholder-shown{background:#fffbea!important;border-color:#facc15!important;border-left-color:#eab308!important}
+#labPaste:placeholder-shown{background:#f0fdf4!important;border-color:#4ade80!important;border-left-color:#22c55e!important}
+#paste:placeholder-shown{min-height:150px}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:hover{box-shadow:0 0 0 4px rgba(249,115,22,.15)}
+#ptPaste:placeholder-shown:hover{box-shadow:0 0 0 4px rgba(234,179,8,.2)} #labPaste:placeholder-shown:hover{box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:focus{box-shadow:0 0 0 5px rgba(249,115,22,.25)!important}
+#ptPaste:placeholder-shown:focus{box-shadow:0 0 0 5px rgba(234,179,8,.3)!important} #labPaste:placeholder-shown:focus{box-shadow:0 0 0 5px rgba(34,197,94,.28)!important}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#334155!important;opacity:1;font-size:14.5px;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#2b1a0b!important;color:#f1f5f9!important}
+ :root:not([data-theme="light"]) #ptPaste:placeholder-shown{background:#2a2306!important} :root:not([data-theme="light"]) #labPaste:placeholder-shown{background:#0a2616!important} :root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#e2e8f0!important}}
+:root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#2b1a0b!important;color:#f1f5f9!important}
+:root[data-theme="dark"] #ptPaste:placeholder-shown{background:#2a2306!important} :root[data-theme="dark"] #labPaste:placeholder-shown{background:#0a2616!important} :root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#e2e8f0!important}
 .ptsum{font-size:12.5px;line-height:1.7;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:color-mix(in srgb,#16a34a 6%,transparent)}
 .ptsum:empty{display:none}
 .ptsum b.k{font-weight:600;color:var(--muted,#475569)}

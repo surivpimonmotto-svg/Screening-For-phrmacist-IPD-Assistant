@@ -529,13 +529,11 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.6 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
-$('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
-$('paste').value=EX_TXT; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
+$('ver').textContent=`ต้นแบบ v0.48.7 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+// เริ่มหน้าว่าง (ไม่โหลดผู้ป่วย/ใบสั่งตัวอย่าง — กันสับสนว่าเป็นข้อมูลจริง)
+$('paste').value=''; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
 // ยาเริ่มต้นของแท็บยาน้ำเด็ก: Paracetamol syrup (ตั้งใน liqreco.js)
-const exNote=document.createElement('p');exNote.id='exNote';exNote.className='hint';exNote.style.margin='0 0 10px';exNote.textContent='ข้อมูลที่แสดงเป็นเคสตัวอย่าง (ชาย 72 ปี SCr 2.0) — กด "เริ่มเคสใหม่" ก่อนกรอกผู้ป่วยจริงทุกครั้ง';
-$('sum').before(exNote);
 
 /* ---------- ผสม Dextrose (ชีต น้ำเกลือดูดออก / เติมเข้า) ---------- */
 const DEX_BASE=[['NSS',0,[100,250,1000]],['D-5-S',5,[1000]],['D-5-S/2 (D-5-N/2)',5,[1000]],['D-5-S/3 (D-5-N/3)',5,[500]],['D-5-S/4 (D-5-N/4)',5,[500]],['D-5-S/5 (D-5-N/5)',5,[500]],['D-5-W',5,[100,500,1000]],['D-10-S/2 (D-10-N/2)',10,[1000]],['อื่นๆ (กรอก % เอง)',null,[]]];

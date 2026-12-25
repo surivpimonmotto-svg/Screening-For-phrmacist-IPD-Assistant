@@ -366,15 +366,15 @@ textarea.pasted{border:2px solid #16a34a!important;background:#f0fdf4!important;
 /* ช่องวางที่ยังว่าง: พื้นสีสดใส ขอบทึบ + แถบสีด้านซ้าย ตัวอักษรเทาเข้ม (ไม่ขุ่น) — :placeholder-shown กลับเป็นสีนี้เมื่อช่องว่าง */
 :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown,
 textarea.pasted:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste):placeholder-shown{
-  background:#fff7ed!important;border:2px solid #fb923c!important;border-left:8px solid #f97316!important;color:#0f172a!important;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:12px!important;transition:box-shadow .15s,background .15s;cursor:text}
-#ptPaste:placeholder-shown{background:#fffbea!important;border-color:#facc15!important;border-left-color:#eab308!important}
-#labPaste:placeholder-shown{background:#f0fdf4!important;border-color:#4ade80!important;border-left-color:#22c55e!important}
+  background:#fed7aa!important;border:2px solid #f97316!important;border-left:8px solid #ea580c!important;color:#0f172a!important;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:12px!important;transition:box-shadow .15s,background .15s;cursor:text}
+#ptPaste:placeholder-shown{background:#fef08a!important;border-color:#eab308!important;border-left-color:#ca8a04!important}
+#labPaste:placeholder-shown{background:#bbf7d0!important;border-color:#22c55e!important;border-left-color:#16a34a!important}
 #paste:placeholder-shown{min-height:150px}
 :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:hover{box-shadow:0 0 0 4px rgba(249,115,22,.15)}
 #ptPaste:placeholder-shown:hover{box-shadow:0 0 0 4px rgba(234,179,8,.2)} #labPaste:placeholder-shown:hover{box-shadow:0 0 0 4px rgba(34,197,94,.18)}
 :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:focus{box-shadow:0 0 0 5px rgba(249,115,22,.25)!important}
 #ptPaste:placeholder-shown:focus{box-shadow:0 0 0 5px rgba(234,179,8,.3)!important} #labPaste:placeholder-shown:focus{box-shadow:0 0 0 5px rgba(34,197,94,.28)!important}
-:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#334155!important;opacity:1;font-size:14.5px;font-weight:600}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#1e293b!important;opacity:1;font-size:14.5px;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#2b1a0b!important;color:#f1f5f9!important}
  :root:not([data-theme="light"]) #ptPaste:placeholder-shown{background:#2a2306!important} :root:not([data-theme="light"]) #labPaste:placeholder-shown{background:#0a2616!important} :root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#e2e8f0!important}}
 :root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#2b1a0b!important;color:#f1f5f9!important}
@@ -401,6 +401,11 @@ textarea.pasted:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#h
 @media (max-width:600px){.lpc-dl{grid-template-columns:1fr}}
 textarea[data-pf-auto="1"]{border:2px solid #16a34a!important;background:color-mix(in srgb,#16a34a 5%,var(--panel,#fff))!important}
 .msgs li>span:last-child{white-space:pre-line}
+/* ช่องที่วางแล้ว: คงสีประจำช่อง (ผู้ป่วย=เหลือง · Lab=เขียว · ใบสั่งยา=ส้ม) ขอบทึบ อ่านง่าย */
+textarea.pasted#ptPaste{background:#fefce8!important;border:3px solid #eab308!important;border-left:8px solid #ca8a04!important}
+textarea.pasted#labPaste{background:#f0fdf4!important;border:3px solid #22c55e!important;border-left:8px solid #16a34a!important}
+textarea.pasted#paste{background:#fff7ed!important;border:3px solid #f97316!important;border-left:8px solid #ea580c!important}
+:root[data-theme="dark"] textarea.pasted#ptPaste{background:#2a2306!important} :root[data-theme="dark"] textarea.pasted#labPaste{background:#0a2616!important} :root[data-theme="dark"] textarea.pasted#paste{background:#2b1a0b!important}
 </style>
 
 <header class="top">
@@ -415,11 +420,11 @@ textarea[data-pf-auto="1"]{border:2px solid #16a34a!important;background:color-m
     <h2>ข้อมูลผู้ป่วย</h2>
     <div id="demoBadge" class="band w" style="margin:0 0 8px;font-size:13px" hidden>⚠ กำลังแสดง <b>ผู้ป่วยตัวอย่าง</b> (อายุ 72 · BW 55 · SCr 2 · K 4.1) — ค่าจะถูกล้างเองเมื่อวางคำสั่งของผู้ป่วยจริง <button type="button" class="btn sm" onclick="demoClear();renderRows();renderHad()">ล้างเดี๋ยวนี้</button></div>
     <div style="display:grid;gap:10px">
-      <details class="labbox" id="ptBox" open><summary>① วางข้อมูลผู้ป่วยจาก HIS (อายุ · เพศ · น้ำหนัก · ส่วนสูง · แพ้ยา · Lab)</summary>
+      <details class="labbox" id="ptBox" open><summary>① ข้อมูลส่วนบุคคล <span class="hint">(วางจาก HIS: อายุ · เพศ · น้ำหนัก · ส่วนสูง · แพ้ยา)</span></summary>
         <textarea id="ptPaste" rows="5" placeholder="Ctrl+V หน้าจอผู้ป่วยทั้งก้อน — อ่านให้ทันทีเมื่อวาง · ชื่อ/HN/AN/เลขบัตรไม่ถูกเก็บ ข้อความถูกลบหลังอ่าน"></textarea>
         <div style="display:flex;gap:6px;align-items:center;margin:6px 0 0;flex-wrap:wrap"><button type="button" id="ptParse" class="btn sm pri">อ่านข้อมูล</button><span id="ptMsg" class="hint"></span></div>
       </details>
-      <details class="labbox" id="labBox" open><summary>② วางผล Lab (วางต่อได้หลายครั้ง) <span id="labSum" class="hint"></span></summary>
+      <details class="labbox" id="labBox" open><summary>② LAB <span class="hint">(วางต่อได้หลายครั้ง)</span> <span id="labSum" class="hint"></span></summary>
         <textarea id="labPaste" rows="5" placeholder="Ctrl+V ผล Lab — อ่านให้ทันทีเมื่อวาง วางชุดถัดไปต่อได้เลย"></textarea>
         <div style="display:flex;gap:6px;align-items:center;margin:6px 0"><button type="button" id="labParse" class="btn sm pri">อ่านค่า Lab</button><button type="button" id="labClear" class="btn sm">ล้าง</button><span id="labMsg" class="hint"></span></div>
         <div id="labGrid" hidden></div>
@@ -3794,13 +3799,11 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.6 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
-$('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
-$('paste').value=EX_TXT; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
+$('ver').textContent=`ต้นแบบ v0.48.7 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+// เริ่มหน้าว่าง (ไม่โหลดผู้ป่วย/ใบสั่งตัวอย่าง — กันสับสนว่าเป็นข้อมูลจริง)
+$('paste').value=''; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
 // ยาเริ่มต้นของแท็บยาน้ำเด็ก: Paracetamol syrup (ตั้งใน liqreco.js)
-const exNote=document.createElement('p');exNote.id='exNote';exNote.className='hint';exNote.style.margin='0 0 10px';exNote.textContent='ข้อมูลที่แสดงเป็นเคสตัวอย่าง (ชาย 72 ปี SCr 2.0) — กด "เริ่มเคสใหม่" ก่อนกรอกผู้ป่วยจริงทุกครั้ง';
-$('sum').before(exNote);
 
 /* ---------- ผสม Dextrose (ชีต น้ำเกลือดูดออก / เติมเข้า) ---------- */
 const DEX_BASE=[['NSS',0,[100,250,1000]],['D-5-S',5,[1000]],['D-5-S/2 (D-5-N/2)',5,[1000]],['D-5-S/3 (D-5-N/3)',5,[500]],['D-5-S/4 (D-5-N/4)',5,[500]],['D-5-S/5 (D-5-N/5)',5,[500]],['D-5-W',5,[100,500,1000]],['D-10-S/2 (D-10-N/2)',10,[1000]],['อื่นๆ (กรอก % เอง)',null,[]]];

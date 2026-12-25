@@ -6,6 +6,7 @@ function goTop(focus){
   top(); requestAnimationFrame(top); setTimeout(top,60); }
 (function(){
   const ptBox=()=>{ return 'ptPaste'; };
-  ['clearAll','clearRows'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>goTop(id==='clearAll'?ptBox():'paste')); });
+  const resetSt=all=>{ document.querySelectorAll(all?'.pstate':'#pasteSt').forEach(c=>{ c.hidden=true; }); document.querySelectorAll(all?'textarea.pasted':'#paste.pasted').forEach(t=>t.classList.remove('pasted')); };
+  ['clearAll','clearRows'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>{ setTimeout(()=>resetSt(id==='clearAll'),0); goTop(id==='clearAll'?ptBox():'paste'); }); });
   if(typeof tab==='function'){ const o=tab; tab=function(n){ const r=o.apply(this,arguments); goTop(); return r; }; }
 })();

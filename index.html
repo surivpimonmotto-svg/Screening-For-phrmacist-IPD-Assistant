@@ -363,6 +363,21 @@ textarea.pasted{border:2px solid #16a34a!important;background:#f0fdf4!important;
 @media print{.pfbar{display:none}}
 .wblank{outline:2px dashed #dc2626!important;background:#fef2f2!important}
 #ptPaste,#labPaste{min-height:120px!important}
+/* ช่องวางที่ยังว่าง: สีพื้นชัด ขอบประหนา น่าวาง (ใช้ :placeholder-shown — ช่องที่อ่านแล้วถูกล้างก็กลับเป็นสีนี้ ไม่ค้างสีเขียว) */
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown,
+textarea.pasted:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste):placeholder-shown{
+  background:#dde8ff!important;border:3px dashed #2563eb!important;color:#0f172a!important;box-shadow:inset 0 0 0 3px #fff;transition:background .15s,box-shadow .15s;cursor:text}
+#ptPaste:placeholder-shown{background:#efe7ff!important;border-color:#7c3aed!important}
+#labPaste:placeholder-shown{background:#e0f2fe!important;border-color:#0284c7!important}
+#paste:placeholder-shown{background:#dce5ff!important;border-color:#4f46e5!important;min-height:150px}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:hover{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px rgba(37,99,235,.18)}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown:focus{border-style:solid!important;box-shadow:inset 0 0 0 3px #fff,0 0 0 5px rgba(37,99,235,.3)}
+:is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#1e3a8a!important;opacity:.85;font-size:14.5px;font-weight:600}
+#ptPaste::placeholder{color:#5b21b6!important} #labPaste::placeholder{color:#075985!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#16264a!important;color:#e6ecfa!important;box-shadow:inset 0 0 0 3px #0b1222}
+ :root:not([data-theme="light"]) #ptPaste:placeholder-shown{background:#2a1f4f!important} :root:not([data-theme="light"]) :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#c7d2fe!important}}
+:root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea):placeholder-shown{background:#16264a!important;color:#e6ecfa!important;box-shadow:inset 0 0 0 3px #0b1222}
+:root[data-theme="dark"] #ptPaste:placeholder-shown{background:#2a1f4f!important} :root[data-theme="dark"] :is(#paste,#ptPaste,#labPaste,#cPaste,#dtPaste,#aPaste,#vPaste,#hPaste,#xPaste,#nePaste,#lpPaste,#iPaste,#crPaste,.pfpaste textarea)::placeholder{color:#c7d2fe!important}
 .ptsum{font-size:12.5px;line-height:1.7;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:color-mix(in srgb,#16a34a 6%,transparent)}
 .ptsum:empty{display:none}
 .ptsum b.k{font-weight:600;color:var(--muted,#475569)}
@@ -3778,9 +3793,9 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.48.4 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 $('age').value=EX_PT.age;ageSyncIn();$('bw').value=EX_PT.bw;$('ht').value=EX_PT.ht;$('scr').value=EX_PT.scr;$('k').value=EX_PT.k; DEMO_IDS.forEach(id=>{ const el=$(id); if(el) el.dataset.demo='1'; });
-$('paste').value=EX_TXT; $('paste').placeholder='วางรายการยาจากระบบ paperless ที่นี่';
+$('paste').value=EX_TXT; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
 // ยาเริ่มต้นของแท็บยาน้ำเด็ก: Paracetamol syrup (ตั้งใน liqreco.js)
 const exNote=document.createElement('p');exNote.id='exNote';exNote.className='hint';exNote.style.margin='0 0 10px';exNote.textContent='ข้อมูลที่แสดงเป็นเคสตัวอย่าง (ชาย 72 ปี SCr 2.0) — กด "เริ่มเคสใหม่" ก่อนกรอกผู้ป่วยจริงทุกครั้ง';
@@ -8378,7 +8393,8 @@ function goTop(focus){
   top(); requestAnimationFrame(top); setTimeout(top,60); }
 (function(){
   const ptBox=()=>{ return 'ptPaste'; };
-  ['clearAll','clearRows'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>goTop(id==='clearAll'?ptBox():'paste')); });
+  const resetSt=all=>{ document.querySelectorAll(all?'.pstate':'#pasteSt').forEach(c=>{ c.hidden=true; }); document.querySelectorAll(all?'textarea.pasted':'#paste.pasted').forEach(t=>t.classList.remove('pasted')); };
+  ['clearAll','clearRows'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>{ setTimeout(()=>resetSt(id==='clearAll'),0); goTop(id==='clearAll'?ptBox():'paste'); }); });
   if(typeof tab==='function'){ const o=tab; tab=function(n){ const r=o.apply(this,arguments); goTop(); return r; }; }
 })();
 

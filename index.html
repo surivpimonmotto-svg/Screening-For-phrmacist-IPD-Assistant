@@ -1699,7 +1699,7 @@ const HAD={
  dopa:{name:'Dopamine',amp:250,ampTxt:'250 mg/10 ml',u:'mg',dose:'mcgkgmin',range:[2,20],max:50,periph:2,maxConc:3.2,dil:''},
  dobu:{name:'Dobutamine',amp:250,ampTxt:'250 mg/amp',u:'mg',dose:'mcgkgmin',range:[2,15],max:40,periph:2,maxConc:5,dil:''},
  nica:{name:'Nicardipine',amp:2,ampTxt:'2 mg/2 ml (ตามคู่มือ)',amps:[[2,'2 mg/2 ml'],[10,'10 mg/10 ml']],u:'mg',dose:'mgh',range:[3,15],max:15,dil:'',note:'เริ่ม 3-5 mg/h เพิ่มครั้งละ 0.5-1 mg ทุก 15 นาที max 15 mg/h'},
- labet:{name:'Labetalol',amp:100,ampTxt:'100 mg/20 ml (5 mg/ml)',u:'mg',dose:'mgh',range:[30,120],max:120,maxDay24:300,dil:'NSS หรือ D5W · ให้ไม่เจือจาง 5 mg/ml ได้ · ทั่วไป 1–2 mg/ml',note:'infusion 0.5–2 mg/min (30–120 mg/h) ปรับตาม BP · ฉลากยา: ขนาดสะสมสูงสุด 300 mg · ระวัง HR <60, asthma/COPD, heart block, HF เฉียบพลัน'},
+ labet:{name:'Labetalol',amp:100,ampTxt:'100 mg/20 ml (5 mg/ml)',u:'mg',dose:'mgh',range:[30,120],max:120,maxDay24:300,dil:'NSS หรือ D5W · ให้ไม่เจือจาง 5 mg/ml ได้ · ทั่วไป 1–2 mg/ml',note:'infusion 0.5–2 mg/min (30–120 mg/h) ปรับตาม BP · ฉลากยา: bolus ซ้ำได้ถึงสะสม 300 mg · infusion ขนาดสะสมที่มักได้ผล 50–200 mg (บางรายถึง 300 mg) แล้วเปลี่ยนเป็นยากิน · ระวัง HR <60, asthma/COPD, heart block, HF เฉียบพลัน'},
  fenta:{name:'Fentanyl',neat:true,amp:100,ampTxt:'100 mcg/2 ml',amps:[[100,'100 mcg/2 ml'],[500,'500 mcg/10 ml']],u:'mcg',dose:'mcgh',dil:'',note:'ใบ ยส.5 เบิกได้สูงสุด 30 amp/ใบ — ไม่ใช้ตารางสารน้ำ',rangeKgH:[0.7,10],maxConcMcg:50},
  ntg:{name:'Nitroglycerin (NTG)',amp:25,ampTxt:'25 mg/5 ml',u:'mg',dose:'mcgmin',rangeMin:[5,200],max:400,maxConc:0.4,dil:'D5W หรือ NSS · ขวดแก้ว/ถุงและสาย non-PVC (ยาจับกับ PVC)',note:'เริ่ม 5–10 mcg/min เพิ่มครั้งละ 5–10 mcg/min ทุก 3–5 นาทีตามความดัน'},
  amio:{name:'Amiodarone (Cordarone)',amp:150,ampTxt:'150 mg/3 ml',u:'mg',dose:'mgmin',rangeMgMin:[0.5,1],maxDay:2200,periph:2,maxConc:6,minConc:0.6,d5wOnly:true,dil:'D5W เท่านั้น (ห้าม NSS — ตกตะกอน) · ≥0.6 mg/ml (เจือจางกว่านี้ไม่คงตัว) · peripheral ≤2 mg/ml · ให้ >2 ชม. ใช้ถุง/สาย non-PVC',note:'มาตรฐาน: Loading 150 mg + D5W 100 ml ใน 10 นาที → 900 mg (6 amp) + D5W 500 ml (1.8 mg/ml): 33 ml/h × 6 ชม. (1 mg/min) แล้ว 17 ml/h × 18 ชม. (0.5 mg/min) · max 2.2 g/24 ชม.'},
@@ -1717,7 +1717,7 @@ const HAD_STD={
  dopa:{usual:'2–20 mcg/kg/min',maxDose:'50 mcg/kg/min',maxConc:'peripheral ≤2 mg/ml · central ≤3.2 mg/ml',src:SRC_HAD},
  dobu:{usual:'2–15 mcg/kg/min',maxDose:'40 mcg/kg/min',maxConc:'peripheral ≤2 mg/ml · central ≤5 mg/ml',src:SRC_HAD},
  nica:{usual:'เริ่ม 3–5 mg/h เพิ่มครั้งละ 0.5–1 mg/h ทุก 15 นาที',maxDose:'15 mg/h',maxConc:null,src:SRC_HAD},
- labet:{usual:'0.5–2 mg/min (30–120 mg/h) ปรับตาม BP ⚑',maxDose:'2 mg/min · ขนาดสะสม 300 mg (ฉลากยา) ⚑',maxConc:'5 mg/ml (ไม่เจือจาง) ⚑',src:'⚑ อ้างอิงทั่วไป (Trandate SPC / Lexicomp) — รอคู่มือ HAD รพ.'},
+ labet:{usual:'0.5–2 mg/min (30–120 mg/h) ปรับตาม BP ⚑',maxDose:'2 mg/min · ฉลาก: bolus สะสมสูงสุด 300 mg · infusion มักได้ผลที่ 50–200 mg (บางรายถึง 300 mg) ⚑',maxConc:'5 mg/ml (ไม่เจือจาง) ⚑',src:'⚑ US label labetalol HCl injection (FDA/DailyMed) — รอคู่มือ HAD รพ.'},
  fenta:{usual:'0.7–10 mcg/kg/h (continuous infusion ICU analgesia/sedation) ⚑',maxDose:null,maxConc:'50 mcg/ml (ยาไม่เจือจาง) ⚑',src:'⚑ อ้างอิงทั่วไป (SCCM PADIS / Lexicomp) — รอคู่มือ HAD รพ.'},
  ntg:{usual:'5–200 mcg/min (เริ่ม 5–10) ⚑',maxDose:'200–400 mcg/min ⚑',maxConc:'≤400 mcg/ml (0.4 mg/ml) ⚑',src:'⚑ อ้างอิงทั่วไป (SPC / Lexicomp / SCCM PADIS) — รอคู่มือ HAD รพ.'},
  amio:{usual:'1 mg/min × 6 ชม. แล้ว 0.5 mg/min × 18 ชม. (หลัง loading 150 mg ใน 10 นาที) ⚑',maxDose:'2.2 g/24 ชม. ⚑',maxConc:'peripheral ≤2 mg/ml · central ≤6 mg/ml · ต่ำสุด 0.6 mg/ml · D5W เท่านั้น ⚑',src:'⚑ Cordarone IV SPC / AHA ACLS — รอคู่มือ HAD รพ.'},
@@ -2780,7 +2780,7 @@ function hadCalc(key,inp){
       out.maxRate=r[1]*bw/conc; } else { out.dose=out.perH; out.doseU='mg/h'; add('warn','ใส่น้ำหนักผู้ป่วยเพื่อคำนวณ mg/kg/h'); }
     if(h.maxConcMg){ if(conc>h.maxConcMg*1.01) add('flag',`Conc ${fmtN(conc)} mg/ml เกิน ${h.maxConcMg} mg/ml — ตรวจการอ่านคำสั่ง`); else add('ok',`Conc ${fmtN(conc)} mg/ml ≤ ${h.maxConcMg} mg/ml`); } }
   if(h.dose==='mgh'){out.dose=out.perH;out.doseU='mg/h'; if(out.dose>h.max) add('flag',`${fmtN(out.dose)} mg/h เกิน max ${h.max}`); else if(out.dose<h.range[0]) add('info',`${fmtN(out.dose)} mg/h ต่ำกว่าช่วงปกติ ${h.range[0]}–${h.range[1]} mg/h — ใช้ได้ถ้าเป็นช่วงลดยา/เริ่มต่ำแล้วปรับตาม BP (ยืนยันเป้าหมาย BP และการปรับ rate)`); else add('ok',`${fmtN(out.dose)} mg/h (ช่วง ${h.range[0]}-${h.range[1]})`);
-    if(h.maxDay24&&out.perH*24>h.maxDay24) add('warn',`ถ้าให้ต่อเนื่อง 24 ชม. = ${fmtN(out.perH*24)} mg/วัน เกินขนาดสะสม ${h.maxDay24} mg ตามฉลากยา — ยืนยันว่าเป็น infusion ปรับตาม BP (ไม่ใช่ fix rate ทั้งวัน) และจำนวนที่จ่าย`);}
+    if(h.maxDay24&&out.perH*24>h.maxDay24) add('warn',`ถ้าให้ต่อเนื่อง 24 ชม. = ${fmtN(out.perH*24)} mg/วัน — ฉลากยา (US label): infusion ให้จนได้ผล ขนาดสะสมที่มักได้ผล 50–200 mg (บางรายถึง ${h.maxDay24} mg) แล้วเปลี่ยนเป็นยากิน · ไม่ใช่เพดานต่อวันที่ห้ามเกิน แต่ควรยืนยันว่าเป็น infusion ปรับตาม BP (ไม่ใช่ fix rate ทั้งวัน) และจำนวนที่จ่าย`);}
   if(h.dose==='mcgh'){out.dose=out.perH;out.doseU='mcg/h';
     if(bw>0){ const kh=out.perH/bw; out.doseKg=kh; const r=h.rangeKgH;
       if(r){ if(h.max&&kh>h.max) add('flag',`${fmtN(kh)} mcg/kg/h เกิน max ${h.max} mcg/kg/h`); else if(kh>r[1]) add('warn',`${fmtN(kh)} mcg/kg/h สูงกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else if(kh<r[0]) add('warn',`${fmtN(kh)} mcg/kg/h ต่ำกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else add('ok',`${fmtN(kh)} mcg/kg/h อยู่ในช่วง ${r[0]}–${r[1]} mcg/kg/h`);
@@ -3815,7 +3815,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.49.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.49.3 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 // เริ่มหน้าว่าง (ไม่โหลดผู้ป่วย/ใบสั่งตัวอย่าง — กันสับสนว่าเป็นข้อมูลจริง)
 $('paste').value=''; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

@@ -162,7 +162,7 @@ function joinLines(lines){ const out=[];
     for(const l0 of lines){ if(MK.test(l0)){ if(cur) blk.push(cur); cur=[]; continue; } if(cur==null) continue; const l=String(l0).replace(/\s+/g,' ').trim(); if(!l||/^(verify|#|drug name|drug usage|amount|drug type)(\s|$)/i.test(l)) continue; cur.push(l); }
     if(cur) blk.push(cur);
     return blk.map(b=>b.join(' ').replace(/\s*(?:\.\s*){2,}/g,' ').replace(/\s+/g,' ').trim()).filter(x=>/[A-Za-z\u0E01-\u0E2E]/.test(x)); }
-  for(const raw0 of lines){ const raw=raw0.replace(/\s*\d*\s*Database\s*ID\s*:?\s*\d+\s*$/i,''); if(PL_JUNK.test(raw0)) continue;
+  for(const raw00 of lines){ const raw0=String(raw00).replace(/^\s*\d+\s*Database\s*ID\s*:?\s*\d+\s*(?=\S)/i,''); const raw=raw0.replace(/\s*\d*\s*Database\s*ID\s*:?\s*\d+\s*$/i,''); if(PL_JUNK.test(raw0)) continue;
     const l=raw.replace(/\s+/g,' ').trim(); if(!l) continue;
     if(!/[A-Za-z\u0E01-\u0E2E]/.test(l)) continue; // มีแต่จุด/ตัวเลข/สัญลักษณ์
     // บรรทัดวิธีใช้ของ paperless: ย่อหน้า หรือขึ้นต้นด้วยตัวเลข (เช่น "  2 g + NSS 100 ml IV q24hr", "7.6 (24-10-69)")
@@ -259,7 +259,10 @@ function parseLine(raw){
       if(am&&t.length<=1&&+am[1]>0){ const per=t[0]?toUnit(+t[0][1],t[0][2],drug):HAD[HADKEY[drug.id]].amp; if(per>0){ amt=+am[1]*per; how='amp'; } } }
     // KCl: จำนวนครั้ง/ขวดที่สั่ง เช่น "x 2 ครั้ง", "*2", "2 ขวด" — ไม่ระบุ = dose เดียว (นโยบาย HAD รพ.)
     let doses=null; if(HADKEY[drug.id]==='kcl'){ const dm=L.match(/[x×*]\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)?(?!\s*(?:\d|ml|cc|mg|meq|hr|h\b|ชม|amp))/i)||L.match(/(?:จำนวน|ให้|ต่อ|ทั้งหมด)\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)/i)||L.match(/(?<![\d.])(\d+)\s*(?:ขวด|ถุง|doses|bags)(?!ที่)/i); if(dm&&+dm[1]>0&&+dm[1]<=10) doses=+dm[1]; }
-    row.had={doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};
+    // paperless "100 mg : สารน้ำ..80...ml" = ยา (20 ml) + สารน้ำ 80 ml → ปริมาตรรวม 100 ml (ไม่ใช่ 80)
+    let volAdd=null; { const H0=HAD[HADKEY[drug.id]], am=H0&&String(H0.ampTxt||'').match(/([\d.,]+)\s*(mg|mcg|meq|unit|g)\s*\/\s*([\d.]+)\s*ml/i);
+      if(/:\s*สารน้ำ/.test(L)&&amt>0&&vol>0&&am&&!H0.neat){ const dv=Math.round(amt/(+am[1].replace(/,/g,''))*(+am[3])*10)/10; if(dv>=0.1*vol){ volAdd={dil:vol,drug:dv}; vol=Math.round((vol+dv)*10)/10; } } }
+    row.had={volAdd,doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};
     { const H=HAD[row.had.key], am=line.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|meq|g|units?)\s*\/\s*(\d+(?:\.\d+)?)\s*ml/i);
       if(am){ const u=am[2].toLowerCase(), hu=H.u.toLowerCase(); let v=+am[1];
         if(u===hu||(u.startsWith('unit')&&hu==='unit')) row.had.amp=v; else if(u==='mg'&&hu==='mcg') row.had.amp=v*1000; else if(u==='g'&&hu==='mg') row.had.amp=v*1000; else if(u==='mcg'&&hu==='mg') row.had.amp=v/1000;
@@ -435,6 +438,7 @@ function evaluate(row,pt,rows){
       const S=(typeof HAD_STD!=='undefined'&&HAD_STD[h.key])||{};
       // 1) ค่าที่คำนวณได้
       add('info',`คำนวณได้: Conc ${o.concTxt||fmtN(o.conc)+' '+cu} (${H.name} ${h.amt} ${H.u} ใน ${h.vol} ml) · Rate ${h.rate} ml/h (× 24 = ${fmtN(h.rate*24)} ml/วัน) = ${o.dose!=null?fmtN(o.dose)+' '+(o.doseU||''):'–'}${o.doseKg!=null?` (${fmtN(o.doseKg)} mcg/kg/h)`:''}${bw?` · BW ${bw} kg`:''}`);
+      if(h.volAdd) add('info',`ปริมาตรรวม = สารน้ำ ${fmtN(h.volAdd.dil)} ml + ยา ${fmtN(h.volAdd.drug)} ml = ${fmtN(h.vol)} ml (ถ้าหอผู้ป่วยเติมสารน้ำให้รวมเป็น ${fmtN(h.volAdd.dil)} ml → conc ${fmtN(Math.round(h.amt/h.volAdd.dil*1000)/1000)} ${cu} · dose = rate × ${fmtN(Math.round(h.amt/h.volAdd.dil*1000)/1000)})`);
       // 2) ค่ามาตรฐาน
       const nd='ยังไม่มีข้อมูล';
       add('info',`มาตรฐาน: Usual dose ${S.usual||nd} · Max dose/rate ${S.maxDose?S.maxDose+(o.maxRate?` (ขอบบนช่วงปกติ = ${r1(o.maxRate)} ml/h ที่ความเข้มข้นนี้)`:''):nd+(o.maxRate?` (ขอบบน usual dose = ${r1(o.maxRate)} ml/h ที่ความเข้มข้นนี้)`:'')} · Max conc ${S.maxConc||nd}${S.src?` — ที่มา: ${S.src}`:''}`);
@@ -763,7 +767,8 @@ function hadCalc(key,inp){
       if(kh>h.max) add('flag',`${fmtN(kh)} mg/kg/h เกิน max ${h.max} mg/kg/h (= ${fmtN(kh*1000/60)} mcg/kg/min)`); else if(kh<r[0]||kh>r[1]) add('warn',`${fmtN(kh)} mg/kg/h (${fmtN(kh*1000/60)} mcg/kg/min) ${kh<r[0]?'ต่ำกว่า':'สูงกว่า'}ช่วงทั่วไป ${r[0]}–${r[1]} mg/kg/h`); else add('ok',`${fmtN(kh)} mg/kg/h (${fmtN(kh*1000/60)} mcg/kg/min) อยู่ในช่วง ${r[0]}–${r[1]} mg/kg/h`);
       out.maxRate=r[1]*bw/conc; } else { out.dose=out.perH; out.doseU='mg/h'; add('warn','ใส่น้ำหนักผู้ป่วยเพื่อคำนวณ mg/kg/h'); }
     if(h.maxConcMg){ if(conc>h.maxConcMg*1.01) add('flag',`Conc ${fmtN(conc)} mg/ml เกิน ${h.maxConcMg} mg/ml — ตรวจการอ่านคำสั่ง`); else add('ok',`Conc ${fmtN(conc)} mg/ml ≤ ${h.maxConcMg} mg/ml`); } }
-  if(h.dose==='mgh'){out.dose=out.perH;out.doseU='mg/h'; if(out.dose>h.max) add('flag',`${fmtN(out.dose)} mg/h เกิน max ${h.max}`); else add('ok',`${fmtN(out.dose)} mg/h (ช่วง ${h.range[0]}-${h.range[1]})`);}
+  if(h.dose==='mgh'){out.dose=out.perH;out.doseU='mg/h'; if(out.dose>h.max) add('flag',`${fmtN(out.dose)} mg/h เกิน max ${h.max}`); else if(out.dose<h.range[0]) add('info',`${fmtN(out.dose)} mg/h ต่ำกว่าช่วงปกติ ${h.range[0]}–${h.range[1]} mg/h — ใช้ได้ถ้าเป็นช่วงลดยา/เริ่มต่ำแล้วปรับตาม BP (ยืนยันเป้าหมาย BP และการปรับ rate)`); else add('ok',`${fmtN(out.dose)} mg/h (ช่วง ${h.range[0]}-${h.range[1]})`);
+    if(h.maxDay24&&out.perH*24>h.maxDay24) add('warn',`ถ้าให้ต่อเนื่อง 24 ชม. = ${fmtN(out.perH*24)} mg/วัน เกินขนาดสะสม ${h.maxDay24} mg ตามฉลากยา — ยืนยันว่าเป็น infusion ปรับตาม BP (ไม่ใช่ fix rate ทั้งวัน) และจำนวนที่จ่าย`);}
   if(h.dose==='mcgh'){out.dose=out.perH;out.doseU='mcg/h';
     if(bw>0){ const kh=out.perH/bw; out.doseKg=kh; const r=h.rangeKgH;
       if(r){ if(h.max&&kh>h.max) add('flag',`${fmtN(kh)} mcg/kg/h เกิน max ${h.max} mcg/kg/h`); else if(kh>r[1]) add('warn',`${fmtN(kh)} mcg/kg/h สูงกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else if(kh<r[0]) add('warn',`${fmtN(kh)} mcg/kg/h ต่ำกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else add('ok',`${fmtN(kh)} mcg/kg/h อยู่ในช่วง ${r[0]}–${r[1]} mcg/kg/h`);

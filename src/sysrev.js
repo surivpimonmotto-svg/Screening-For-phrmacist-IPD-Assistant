@@ -43,6 +43,9 @@ function srRender(evs){ let box=$('sysRev'); const sum=$('sum'); if(!sum) return
   const nep=[...new Set(rows.map(r=>{ const h=SR_NEPH.find(([re])=>re.test(srTxt(r))); return h?h[1]:null; }).filter(Boolean))];
   if(nep.length>=2) S.push(['warn',`พิษต่อไตเสริมกัน: ${nep.join(' + ')} — ตรวจ SCr/ปัสสาวะ ถี่ขึ้น หลีกเลี่ยง NSAID/สารทึบรังสี`]);
   else if(nep.length&&(age>=65||(pt.crcl!=null&&pt.crcl<60))) S.push(['info',`${nep[0]}: ยาพิษต่อไตใน${age>=65?'ผู้สูงอายุ':'ไตเสื่อม'} — ตรวจ SCr สัปดาห์ละ 1–2 ครั้ง`]);
+  const ivBP=rows.filter(r=>/nicardip|labetalol|esmolol|nitroprus|hydralazine\s*inj|clevidip|urapidil/i.test(srTxt(r))&&/\b(iv|inj)/i.test(srTxt(r)));
+  if(ivBP.length>=2) S.push(['warn',`ยาลดความดันทางหลอดเลือด ${ivBP.length} ตัวพร้อมกัน: ${ivBP.map(r=>esc(nm(r,evs[rows.indexOf(r)]))).join(' + ')} — ยืนยันว่าให้ร่วมกันหรือเปลี่ยนตัว (กัน BP ต่ำเกิน) · ระบุเป้าหมาย BP และลำดับการปรับ/หยุด`]);
+  if(rows.some(r=>/nicardip/i.test(srTxt(r)))&&rows.some(r=>/amlodip|nifedip|felodip|manidip|lercanid/i.test(srTxt(r)))) S.push(['info','Nicardipine IV + DHP ชนิดกิน (CCB กลุ่มเดียวกัน) — ใช้ได้ช่วงเปลี่ยนจากยาฉีดเป็นยากิน · ลด/หยุด nicardipine เมื่อ BP ถึงเป้า']);
   const hep=rows.filter(r=>SR_HEP.test(srTxt(r))); if(mx>3*uln&&hep.length) S.push(['warn',`ค่าตับ >3×ULN แต่มียาที่อาจพิษต่อตับ: ${hep.map(r=>esc(nm(r,evs[rows.indexOf(r)]))).join(', ')} — ทบทวนความจำเป็น`]);
   // สิ่งที่ต้องทำ
   // ลำดับความสำคัญ: consult → ขนาดยา/ไต/ตับ/อายุ → พิษเสริม/QT → ยาซ้ำซ้อน → นโยบาย/อื่น ๆ
@@ -50,7 +53,7 @@ function srRender(evs){ let box=$('sysRev'); const sum=$('sum'); if(!sum) return
   const A=[], dk=new Set(); idx.forEach(i=>{ const e=evs[i]; e.items.filter(it=>it.lvl==='flag'||(it.lvl==='warn'&&!/^อ่านคำสั่ง/.test(it.txt))).forEach(it=>{ const t=it.txt.replace(/^TB:\s*/,'');
     if(/ซ้ำซ้อน/.test(t)){ const k=t.replace(/:.*$/,''); if(dk.has(k)) return; dk.add(k); A.push([it.lvl,`<b>${esc(nm(rows[i],e))}</b> + ${esc(t.replace(/^[^:]*:\s*/,''))}: ${esc(k)}`,pri(it.lvl,t)]); return; }
     A.push([it.lvl,`<b>${esc(nm(rows[i],e))}</b>: ${esc(t)}`,pri(it.lvl,t)]); }); });
-  S.filter(([l,t])=>l==='warn'&&/^QT|^พิษต่อไต|^ค่าตับ/.test(t)).forEach(([l,t])=>A.push([l,t,2]));
+  S.filter(([l,t])=>l==='warn'&&/^QT|^พิษต่อไต|^ค่าตับ|^ยาลดความดัน/.test(t)).forEach(([l,t])=>A.push([l,t,2]));
   A.sort((a,b)=>a[2]-b[2]);
   const head=A.length?`<div class="band ${A.some(a=>a[0]==='flag')?'f':'w'}" style="margin:6px 0 10px"><b>สิ่งที่ต้องทำ (${A.length}) — เรียงจากสำคัญมากไปน้อย</b><ol style="margin:4px 0 0 18px;padding:0">${A.map(([l,t])=>`<li>${l==='flag'?'<b style="color:#b91c1c">[consult]</b> ':''}${t}</li>`).join('')}</ol></div>`:`<div class="band" style="margin:6px 0 10px;background:#dcfce7;border-color:#16a34a"><b>✓ ไม่พบประเด็นที่ต้อง consult/ทบทวน</b> — ยังต้องตรวจซ้ำโดยเภสัชกร</div>`;
   box.innerHTML=`<summary style="font-weight:700;cursor:pointer">🧭 พิจารณาใบสั่งยาอย่างเป็นระบบ</summary>${head}

@@ -1663,6 +1663,7 @@ const KB=[
 {id:'adr',name:'Adrenaline',match:/adrenaline|epinephrine/i,unit:'mg',special:'had',src:SRC_HAD},
 {id:'dopa',name:'Dopamine',match:/dopamine/i,unit:'mg',special:'had',src:SRC_HAD},
 {id:'dobu',name:'Dobutamine',match:/dobutamine|dobutex/i,unit:'mg',special:'had',src:SRC_HAD},
+{id:'labet',name:'Labetalol inj',match:/labetalol|trandate/i,unit:'mg',special:'had',src:'⚑ อ้างอิงทั่วไป (Trandate SPC / AHA ICH 2022)'},
 {id:'nica',name:'Nicardipine inj',match:/nicardipine|cardepine/i,unit:'mg',special:'had',src:SRC_HAD},
 {id:'ntg',name:'Nitroglycerin inj (NTG)',match:/^(?!.*\b(sl|tab|tablet|spray|patch|oint|อมใต้ลิ้น)\b).*(nitroglycerin|glyceryl\s*trinitrate|\bntg\b|\bgtn\b)/i,unit:'mg',special:'had',src:SRC_HAD},
 {id:'amioiv',name:'Amiodarone inj (Cordarone)',match:/^(?!.*\b(tab|tablet|200\s*mg)\b).*(amiodarone|cordarone)/i,unit:'mg',special:'had',src:SRC_HAD},
@@ -1698,6 +1699,7 @@ const HAD={
  dopa:{name:'Dopamine',amp:250,ampTxt:'250 mg/10 ml',u:'mg',dose:'mcgkgmin',range:[2,20],max:50,periph:2,maxConc:3.2,dil:''},
  dobu:{name:'Dobutamine',amp:250,ampTxt:'250 mg/amp',u:'mg',dose:'mcgkgmin',range:[2,15],max:40,periph:2,maxConc:5,dil:''},
  nica:{name:'Nicardipine',amp:2,ampTxt:'2 mg/2 ml (ตามคู่มือ)',amps:[[2,'2 mg/2 ml'],[10,'10 mg/10 ml']],u:'mg',dose:'mgh',range:[3,15],max:15,dil:'',note:'เริ่ม 3-5 mg/h เพิ่มครั้งละ 0.5-1 mg ทุก 15 นาที max 15 mg/h'},
+ labet:{name:'Labetalol',amp:100,ampTxt:'100 mg/20 ml (5 mg/ml)',u:'mg',dose:'mgh',range:[30,120],max:120,maxDay24:300,dil:'NSS หรือ D5W · ให้ไม่เจือจาง 5 mg/ml ได้ · ทั่วไป 1–2 mg/ml',note:'infusion 0.5–2 mg/min (30–120 mg/h) ปรับตาม BP · ฉลากยา: ขนาดสะสมสูงสุด 300 mg · ระวัง HR <60, asthma/COPD, heart block, HF เฉียบพลัน'},
  fenta:{name:'Fentanyl',neat:true,amp:100,ampTxt:'100 mcg/2 ml',amps:[[100,'100 mcg/2 ml'],[500,'500 mcg/10 ml']],u:'mcg',dose:'mcgh',dil:'',note:'ใบ ยส.5 เบิกได้สูงสุด 30 amp/ใบ — ไม่ใช้ตารางสารน้ำ',rangeKgH:[0.7,10],maxConcMcg:50},
  ntg:{name:'Nitroglycerin (NTG)',amp:25,ampTxt:'25 mg/5 ml',u:'mg',dose:'mcgmin',rangeMin:[5,200],max:400,maxConc:0.4,dil:'D5W หรือ NSS · ขวดแก้ว/ถุงและสาย non-PVC (ยาจับกับ PVC)',note:'เริ่ม 5–10 mcg/min เพิ่มครั้งละ 5–10 mcg/min ทุก 3–5 นาทีตามความดัน'},
  amio:{name:'Amiodarone (Cordarone)',amp:150,ampTxt:'150 mg/3 ml',u:'mg',dose:'mgmin',rangeMgMin:[0.5,1],maxDay:2200,periph:2,maxConc:6,minConc:0.6,d5wOnly:true,dil:'D5W เท่านั้น (ห้าม NSS — ตกตะกอน) · ≥0.6 mg/ml (เจือจางกว่านี้ไม่คงตัว) · peripheral ≤2 mg/ml · ให้ >2 ชม. ใช้ถุง/สาย non-PVC',note:'มาตรฐาน: Loading 150 mg + D5W 100 ml ใน 10 นาที → 900 mg (6 amp) + D5W 500 ml (1.8 mg/ml): 33 ml/h × 6 ชม. (1 mg/min) แล้ว 17 ml/h × 18 ชม. (0.5 mg/min) · max 2.2 g/24 ชม.'},
@@ -1715,6 +1717,7 @@ const HAD_STD={
  dopa:{usual:'2–20 mcg/kg/min',maxDose:'50 mcg/kg/min',maxConc:'peripheral ≤2 mg/ml · central ≤3.2 mg/ml',src:SRC_HAD},
  dobu:{usual:'2–15 mcg/kg/min',maxDose:'40 mcg/kg/min',maxConc:'peripheral ≤2 mg/ml · central ≤5 mg/ml',src:SRC_HAD},
  nica:{usual:'เริ่ม 3–5 mg/h เพิ่มครั้งละ 0.5–1 mg/h ทุก 15 นาที',maxDose:'15 mg/h',maxConc:null,src:SRC_HAD},
+ labet:{usual:'0.5–2 mg/min (30–120 mg/h) ปรับตาม BP ⚑',maxDose:'2 mg/min · ขนาดสะสม 300 mg (ฉลากยา) ⚑',maxConc:'5 mg/ml (ไม่เจือจาง) ⚑',src:'⚑ อ้างอิงทั่วไป (Trandate SPC / Lexicomp) — รอคู่มือ HAD รพ.'},
  fenta:{usual:'0.7–10 mcg/kg/h (continuous infusion ICU analgesia/sedation) ⚑',maxDose:null,maxConc:'50 mcg/ml (ยาไม่เจือจาง) ⚑',src:'⚑ อ้างอิงทั่วไป (SCCM PADIS / Lexicomp) — รอคู่มือ HAD รพ.'},
  ntg:{usual:'5–200 mcg/min (เริ่ม 5–10) ⚑',maxDose:'200–400 mcg/min ⚑',maxConc:'≤400 mcg/ml (0.4 mg/ml) ⚑',src:'⚑ อ้างอิงทั่วไป (SPC / Lexicomp / SCCM PADIS) — รอคู่มือ HAD รพ.'},
  amio:{usual:'1 mg/min × 6 ชม. แล้ว 0.5 mg/min × 18 ชม. (หลัง loading 150 mg ใน 10 นาที) ⚑',maxDose:'2.2 g/24 ชม. ⚑',maxConc:'peripheral ≤2 mg/ml · central ≤6 mg/ml · ต่ำสุด 0.6 mg/ml · D5W เท่านั้น ⚑',src:'⚑ Cordarone IV SPC / AHA ACLS — รอคู่มือ HAD รพ.'},
@@ -1725,7 +1728,7 @@ const HAD_STD={
  mg:{usual:'ตามข้อบ่งใช้',maxDose:'4 g/h · 40 g/วัน',maxConc:'200 mg/ml',src:SRC_HAD},
  hep:{usual:'ตามข้อบ่งใช้ (ตาราง bolus/infusion ในแท็บคำนวณ HAD)',maxDose:'2,000 unit/h · 48,000 unit/วัน',maxConc:'ผสม 100 unit/ml',src:SRC_HAD}
 };
-const HADKEY={ne:'ne',adr:'adr',dopa:'dopa',dobu:'dobu',heparin:'hep',kcl:'kcl',mgso4:'mg',nica:'nica',fenta:'fenta',ntg:'ntg',amioiv:'amio',propofol:'propofol',cisatra:'cisatra',dexmed:'dexmed'};
+const HADKEY={labet:'labet',ne:'ne',adr:'adr',dopa:'dopa',dobu:'dobu',heparin:'hep',kcl:'kcl',mgso4:'mg',nica:'nica',fenta:'fenta',ntg:'ntg',amioiv:'amio',propofol:'propofol',cisatra:'cisatra',dexmed:'dexmed'};
 const HEP_IND=[['Acute MI with fibrinolytic',60,4000,12,1000],['ACS, mechanical valve',70,5000,15,1200],['PE & ventricular/atrial thrombus',80,10000,18,1800],['Peripheral arterial embolism / DVT',80,5000,18,1000]];
 const BOTTLE=[[8,100,2],[10,250,1],[16,250,2],[21,500,1],[31,250,3],[45,500,2],[60,500,3]];
 
@@ -2171,7 +2174,7 @@ function joinLines(lines){ const out=[];
     for(const l0 of lines){ if(MK.test(l0)){ if(cur) blk.push(cur); cur=[]; continue; } if(cur==null) continue; const l=String(l0).replace(/\s+/g,' ').trim(); if(!l||/^(verify|#|drug name|drug usage|amount|drug type)(\s|$)/i.test(l)) continue; cur.push(l); }
     if(cur) blk.push(cur);
     return blk.map(b=>b.join(' ').replace(/\s*(?:\.\s*){2,}/g,' ').replace(/\s+/g,' ').trim()).filter(x=>/[A-Za-z\u0E01-\u0E2E]/.test(x)); }
-  for(const raw0 of lines){ const raw=raw0.replace(/\s*\d*\s*Database\s*ID\s*:?\s*\d+\s*$/i,''); if(PL_JUNK.test(raw0)) continue;
+  for(const raw00 of lines){ const raw0=String(raw00).replace(/^\s*\d+\s*Database\s*ID\s*:?\s*\d+\s*(?=\S)/i,''); const raw=raw0.replace(/\s*\d*\s*Database\s*ID\s*:?\s*\d+\s*$/i,''); if(PL_JUNK.test(raw0)) continue;
     const l=raw.replace(/\s+/g,' ').trim(); if(!l) continue;
     if(!/[A-Za-z\u0E01-\u0E2E]/.test(l)) continue; // มีแต่จุด/ตัวเลข/สัญลักษณ์
     // บรรทัดวิธีใช้ของ paperless: ย่อหน้า หรือขึ้นต้นด้วยตัวเลข (เช่น "  2 g + NSS 100 ml IV q24hr", "7.6 (24-10-69)")
@@ -2268,7 +2271,10 @@ function parseLine(raw){
       if(am&&t.length<=1&&+am[1]>0){ const per=t[0]?toUnit(+t[0][1],t[0][2],drug):HAD[HADKEY[drug.id]].amp; if(per>0){ amt=+am[1]*per; how='amp'; } } }
     // KCl: จำนวนครั้ง/ขวดที่สั่ง เช่น "x 2 ครั้ง", "*2", "2 ขวด" — ไม่ระบุ = dose เดียว (นโยบาย HAD รพ.)
     let doses=null; if(HADKEY[drug.id]==='kcl'){ const dm=L.match(/[x×*]\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)?(?!\s*(?:\d|ml|cc|mg|meq|hr|h\b|ชม|amp))/i)||L.match(/(?:จำนวน|ให้|ต่อ|ทั้งหมด)\s*(\d+)\s*(?:ครั้ง|ขวด|ถุง|doses?|bags?|รอบ)/i)||L.match(/(?<![\d.])(\d+)\s*(?:ขวด|ถุง|doses|bags)(?!ที่)/i); if(dm&&+dm[1]>0&&+dm[1]<=10) doses=+dm[1]; }
-    row.had={doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};
+    // paperless "100 mg : สารน้ำ..80...ml" = ยา (20 ml) + สารน้ำ 80 ml → ปริมาตรรวม 100 ml (ไม่ใช่ 80)
+    let volAdd=null; { const H0=HAD[HADKEY[drug.id]], am=H0&&String(H0.ampTxt||'').match(/([\d.,]+)\s*(mg|mcg|meq|unit|g)\s*\/\s*([\d.]+)\s*ml/i);
+      if(/:\s*สารน้ำ/.test(L)&&amt>0&&vol>0&&am&&!H0.neat){ const dv=Math.round(amt/(+am[1].replace(/,/g,''))*(+am[3])*10)/10; if(dv>=0.1*vol){ volAdd={dil:vol,drug:dv}; vol=Math.round((vol+dv)*10)/10; } } }
+    row.had={volAdd,doses,key:HADKEY[drug.id],amt,vol,rate:rate?+(rate[1]||rate[2]):null,dil:dil.toUpperCase(),line:/central|cvc|cvp|central line/i.test(L)?'central':/periph|\bpl\b|เส้นเลือดส่วนปลาย/i.test(L)?'peripheral':null,how,dvol:dvol?+dvol[1]:null};
     { const H=HAD[row.had.key], am=line.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|meq|g|units?)\s*\/\s*(\d+(?:\.\d+)?)\s*ml/i);
       if(am){ const u=am[2].toLowerCase(), hu=H.u.toLowerCase(); let v=+am[1];
         if(u===hu||(u.startsWith('unit')&&hu==='unit')) row.had.amp=v; else if(u==='mg'&&hu==='mcg') row.had.amp=v*1000; else if(u==='g'&&hu==='mg') row.had.amp=v*1000; else if(u==='mcg'&&hu==='mg') row.had.amp=v/1000;
@@ -2444,6 +2450,7 @@ function evaluate(row,pt,rows){
       const S=(typeof HAD_STD!=='undefined'&&HAD_STD[h.key])||{};
       // 1) ค่าที่คำนวณได้
       add('info',`คำนวณได้: Conc ${o.concTxt||fmtN(o.conc)+' '+cu} (${H.name} ${h.amt} ${H.u} ใน ${h.vol} ml) · Rate ${h.rate} ml/h (× 24 = ${fmtN(h.rate*24)} ml/วัน) = ${o.dose!=null?fmtN(o.dose)+' '+(o.doseU||''):'–'}${o.doseKg!=null?` (${fmtN(o.doseKg)} mcg/kg/h)`:''}${bw?` · BW ${bw} kg`:''}`);
+      if(h.volAdd) add('info',`ปริมาตรรวม = สารน้ำ ${fmtN(h.volAdd.dil)} ml + ยา ${fmtN(h.volAdd.drug)} ml = ${fmtN(h.vol)} ml (ถ้าหอผู้ป่วยเติมสารน้ำให้รวมเป็น ${fmtN(h.volAdd.dil)} ml → conc ${fmtN(Math.round(h.amt/h.volAdd.dil*1000)/1000)} ${cu} · dose = rate × ${fmtN(Math.round(h.amt/h.volAdd.dil*1000)/1000)})`);
       // 2) ค่ามาตรฐาน
       const nd='ยังไม่มีข้อมูล';
       add('info',`มาตรฐาน: Usual dose ${S.usual||nd} · Max dose/rate ${S.maxDose?S.maxDose+(o.maxRate?` (ขอบบนช่วงปกติ = ${r1(o.maxRate)} ml/h ที่ความเข้มข้นนี้)`:''):nd+(o.maxRate?` (ขอบบน usual dose = ${r1(o.maxRate)} ml/h ที่ความเข้มข้นนี้)`:'')} · Max conc ${S.maxConc||nd}${S.src?` — ที่มา: ${S.src}`:''}`);
@@ -2772,7 +2779,8 @@ function hadCalc(key,inp){
       if(kh>h.max) add('flag',`${fmtN(kh)} mg/kg/h เกิน max ${h.max} mg/kg/h (= ${fmtN(kh*1000/60)} mcg/kg/min)`); else if(kh<r[0]||kh>r[1]) add('warn',`${fmtN(kh)} mg/kg/h (${fmtN(kh*1000/60)} mcg/kg/min) ${kh<r[0]?'ต่ำกว่า':'สูงกว่า'}ช่วงทั่วไป ${r[0]}–${r[1]} mg/kg/h`); else add('ok',`${fmtN(kh)} mg/kg/h (${fmtN(kh*1000/60)} mcg/kg/min) อยู่ในช่วง ${r[0]}–${r[1]} mg/kg/h`);
       out.maxRate=r[1]*bw/conc; } else { out.dose=out.perH; out.doseU='mg/h'; add('warn','ใส่น้ำหนักผู้ป่วยเพื่อคำนวณ mg/kg/h'); }
     if(h.maxConcMg){ if(conc>h.maxConcMg*1.01) add('flag',`Conc ${fmtN(conc)} mg/ml เกิน ${h.maxConcMg} mg/ml — ตรวจการอ่านคำสั่ง`); else add('ok',`Conc ${fmtN(conc)} mg/ml ≤ ${h.maxConcMg} mg/ml`); } }
-  if(h.dose==='mgh'){out.dose=out.perH;out.doseU='mg/h'; if(out.dose>h.max) add('flag',`${fmtN(out.dose)} mg/h เกิน max ${h.max}`); else add('ok',`${fmtN(out.dose)} mg/h (ช่วง ${h.range[0]}-${h.range[1]})`);}
+  if(h.dose==='mgh'){out.dose=out.perH;out.doseU='mg/h'; if(out.dose>h.max) add('flag',`${fmtN(out.dose)} mg/h เกิน max ${h.max}`); else if(out.dose<h.range[0]) add('info',`${fmtN(out.dose)} mg/h ต่ำกว่าช่วงปกติ ${h.range[0]}–${h.range[1]} mg/h — ใช้ได้ถ้าเป็นช่วงลดยา/เริ่มต่ำแล้วปรับตาม BP (ยืนยันเป้าหมาย BP และการปรับ rate)`); else add('ok',`${fmtN(out.dose)} mg/h (ช่วง ${h.range[0]}-${h.range[1]})`);
+    if(h.maxDay24&&out.perH*24>h.maxDay24) add('warn',`ถ้าให้ต่อเนื่อง 24 ชม. = ${fmtN(out.perH*24)} mg/วัน เกินขนาดสะสม ${h.maxDay24} mg ตามฉลากยา — ยืนยันว่าเป็น infusion ปรับตาม BP (ไม่ใช่ fix rate ทั้งวัน) และจำนวนที่จ่าย`);}
   if(h.dose==='mcgh'){out.dose=out.perH;out.doseU='mcg/h';
     if(bw>0){ const kh=out.perH/bw; out.doseKg=kh; const r=h.rangeKgH;
       if(r){ if(h.max&&kh>h.max) add('flag',`${fmtN(kh)} mcg/kg/h เกิน max ${h.max} mcg/kg/h`); else if(kh>r[1]) add('warn',`${fmtN(kh)} mcg/kg/h สูงกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else if(kh<r[0]) add('warn',`${fmtN(kh)} mcg/kg/h ต่ำกว่าช่วงทั่วไป ${r[0]}–${r[1]} mcg/kg/h`); else add('ok',`${fmtN(kh)} mcg/kg/h อยู่ในช่วง ${r[0]}–${r[1]} mcg/kg/h`);
@@ -3807,7 +3815,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.49.1 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.49.2 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 // เริ่มหน้าว่าง (ไม่โหลดผู้ป่วย/ใบสั่งตัวอย่าง — กันสับสนว่าเป็นข้อมูลจริง)
 $('paste').value=''; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();
@@ -8457,6 +8465,9 @@ function srRender(evs){ let box=$('sysRev'); const sum=$('sum'); if(!sum) return
   const nep=[...new Set(rows.map(r=>{ const h=SR_NEPH.find(([re])=>re.test(srTxt(r))); return h?h[1]:null; }).filter(Boolean))];
   if(nep.length>=2) S.push(['warn',`พิษต่อไตเสริมกัน: ${nep.join(' + ')} — ตรวจ SCr/ปัสสาวะ ถี่ขึ้น หลีกเลี่ยง NSAID/สารทึบรังสี`]);
   else if(nep.length&&(age>=65||(pt.crcl!=null&&pt.crcl<60))) S.push(['info',`${nep[0]}: ยาพิษต่อไตใน${age>=65?'ผู้สูงอายุ':'ไตเสื่อม'} — ตรวจ SCr สัปดาห์ละ 1–2 ครั้ง`]);
+  const ivBP=rows.filter(r=>/nicardip|labetalol|esmolol|nitroprus|hydralazine\s*inj|clevidip|urapidil/i.test(srTxt(r))&&/\b(iv|inj)/i.test(srTxt(r)));
+  if(ivBP.length>=2) S.push(['warn',`ยาลดความดันทางหลอดเลือด ${ivBP.length} ตัวพร้อมกัน: ${ivBP.map(r=>esc(nm(r,evs[rows.indexOf(r)]))).join(' + ')} — ยืนยันว่าให้ร่วมกันหรือเปลี่ยนตัว (กัน BP ต่ำเกิน) · ระบุเป้าหมาย BP และลำดับการปรับ/หยุด`]);
+  if(rows.some(r=>/nicardip/i.test(srTxt(r)))&&rows.some(r=>/amlodip|nifedip|felodip|manidip|lercanid/i.test(srTxt(r)))) S.push(['info','Nicardipine IV + DHP ชนิดกิน (CCB กลุ่มเดียวกัน) — ใช้ได้ช่วงเปลี่ยนจากยาฉีดเป็นยากิน · ลด/หยุด nicardipine เมื่อ BP ถึงเป้า']);
   const hep=rows.filter(r=>SR_HEP.test(srTxt(r))); if(mx>3*uln&&hep.length) S.push(['warn',`ค่าตับ >3×ULN แต่มียาที่อาจพิษต่อตับ: ${hep.map(r=>esc(nm(r,evs[rows.indexOf(r)]))).join(', ')} — ทบทวนความจำเป็น`]);
   // สิ่งที่ต้องทำ
   // ลำดับความสำคัญ: consult → ขนาดยา/ไต/ตับ/อายุ → พิษเสริม/QT → ยาซ้ำซ้อน → นโยบาย/อื่น ๆ
@@ -8464,7 +8475,7 @@ function srRender(evs){ let box=$('sysRev'); const sum=$('sum'); if(!sum) return
   const A=[], dk=new Set(); idx.forEach(i=>{ const e=evs[i]; e.items.filter(it=>it.lvl==='flag'||(it.lvl==='warn'&&!/^อ่านคำสั่ง/.test(it.txt))).forEach(it=>{ const t=it.txt.replace(/^TB:\s*/,'');
     if(/ซ้ำซ้อน/.test(t)){ const k=t.replace(/:.*$/,''); if(dk.has(k)) return; dk.add(k); A.push([it.lvl,`<b>${esc(nm(rows[i],e))}</b> + ${esc(t.replace(/^[^:]*:\s*/,''))}: ${esc(k)}`,pri(it.lvl,t)]); return; }
     A.push([it.lvl,`<b>${esc(nm(rows[i],e))}</b>: ${esc(t)}`,pri(it.lvl,t)]); }); });
-  S.filter(([l,t])=>l==='warn'&&/^QT|^พิษต่อไต|^ค่าตับ/.test(t)).forEach(([l,t])=>A.push([l,t,2]));
+  S.filter(([l,t])=>l==='warn'&&/^QT|^พิษต่อไต|^ค่าตับ|^ยาลดความดัน/.test(t)).forEach(([l,t])=>A.push([l,t,2]));
   A.sort((a,b)=>a[2]-b[2]);
   const head=A.length?`<div class="band ${A.some(a=>a[0]==='flag')?'f':'w'}" style="margin:6px 0 10px"><b>สิ่งที่ต้องทำ (${A.length}) — เรียงจากสำคัญมากไปน้อย</b><ol style="margin:4px 0 0 18px;padding:0">${A.map(([l,t])=>`<li>${l==='flag'?'<b style="color:#b91c1c">[consult]</b> ':''}${t}</li>`).join('')}</ol></div>`:`<div class="band" style="margin:6px 0 10px;background:#dcfce7;border-color:#16a34a"><b>✓ ไม่พบประเด็นที่ต้อง consult/ทบทวน</b> — ยังต้องตรวจซ้ำโดยเภสัชกร</div>`;
   box.innerHTML=`<summary style="font-weight:700;cursor:pointer">🧭 พิจารณาใบสั่งยาอย่างเป็นระบบ</summary>${head}

@@ -529,7 +529,7 @@ function pasteState(id,info){ const ta=$(id); if(!ta) return; let c=$(id+'St'); 
 ['hPaste','paste','lpPaste','dtPaste','ptPaste','labPaste'].forEach(id=>{ const ta=$(id); if(ta){ ta.addEventListener('input',()=>pasteState(id)); } });
 
 /* boot with marked example */
-$('ver').textContent=`ต้นแบบ v0.48.8 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
+$('ver').textContent=`ต้นแบบ v0.49.0 · กฎ ${KB.length} รายการ · บัญชียา ${DM.length.toLocaleString()}`;
 // เริ่มหน้าว่าง (ไม่โหลดผู้ป่วย/ใบสั่งตัวอย่าง — กันสับสนว่าเป็นข้อมูลจริง)
 $('paste').value=''; $('paste').placeholder='📋 Ctrl+V วางรายการยาจากระบบ paperless ที่นี่ — อ่านให้ทันทีเมื่อวาง';
 doParse(true); loadHadEx(); renderHad(); renderKB(); demoBadge();

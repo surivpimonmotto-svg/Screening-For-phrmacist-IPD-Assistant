@@ -2,6 +2,8 @@
  · ข้อมูลผู้ป่วย/Lab อยู่ที่แผงซ้ายชุดเดียว ทุกแท็บใช้ร่วมกัน
  · ใบสั่งยาที่วางในแท็บ "ตรวจใบสั่งยา" = ข้อมูลตั้งต้น → เปิดแท็บอื่น ดึงยาที่เกี่ยวข้องให้อัตโนมัติ
  · ทุกแท็บมีแถบเครื่องมือ: ดึงใบสั่งจากหน้าแรก · วางใบสั่ง/Lab เพิ่ม (เข้าหน้าแรกด้วย) · เริ่มใหม่เฉพาะแท็บ */
+// ชื่อยาใน HIS มีขีดคั่น เช่น LEVO-FLOX-ACIN → ตัดขีดก่อนเทียบ · aminoglycoside นับเป็นยา TB เมื่อมียา TB ตัวอื่นในใบสั่ง
+const pfTbTxt=r=>(r.raw+' '+((typeof masterOf==='function'&&masterOf(r)||[])[1]||'')).replace(/(\w)-(?=\w)/g,'$1'), pfTbHit=r=>PF_TB.test(pfTbTxt(r))||['inh','rifam','emb','pza'].includes(r.drugId);
 const PF_TB=/isoniazid|rifamp|pyrazin|ethamb|\binh\b|\bpza\b|\bemb\b|bedaquil|delaman|linezol|levoflox|moxiflox|clofazim|cycloser|rimstar|akurit|\bfdc\b/i;
 const PF_CHEMO=/cyclophos|doxorub|vincris|vinblas|paclitax|docetax|carbopl|cisplat|oxalipl|etopos|rituxi|fluorour|\b5-?fu\b|gemcit|methotrex|cytarab|bleomy|dacarb|irinotec|epirub|ifosf|capecit|bortez|trastuz/i;
 const PF_ARV=/tenofov|\btdf\b|\btaf\b|lamivud|\b3tc\b|emtric|\bftc\b|efavir|\befv\b|dolutegr|\bdtg\b|nevirap|zidovud|\bazt\b|lopinav|kaletra|aluvia|atazan|darunav|raltegr|rilpiv|abacav|acriptega|teevir|gpo-?vir|kocitaf|tld\b|teno-?em|alacovir/i;
@@ -11,7 +13,7 @@ const PF_LINK={
  had:{to:'hPaste',f:r=>r.had,run:()=>hadFromText($('hPaste').value),clr:'hClr',g:'ยา HAD'},
  liq:{to:'lpPaste',f:r=>PF_LIQ.test(r.raw)||(r.doseUnit==='ml'&&!/\b(iv|im|sc|inj|drip|infusion|neb|พ่น)\b/i.test(r.raw))||(typeof lpFind==='function'&&!!lpFind(r)),run:()=>$('lpRead').click(),clr:'lpClr',g:'ยาน้ำ'},
  wf:{to:'wOrder',f:r=>r.drugId==='warfarin'||/warfarin|orfarin/i.test(r.raw),run:()=>$('wParse').click(),clr:'wClr',g:'Warfarin'},
- tbx:{to:'xPaste',f:r=>PF_TB.test(r.raw+' '+((masterOf(r)||[])[1]||'')),run:()=>$('xRun').click(),clr:'xClr',g:'ยา TB'},
+ tbx:{to:'xPaste',f:r=>pfTbHit(r)||(/amikacin|streptomycin|kanamycin|capreomycin/i.test(pfTbTxt(r))&&(typeof rows!=='undefined'?rows:[]).some(pfTbHit)),run:()=>$('xRun').click(),clr:'xClr',g:'ยา TB'},
  arv:{to:'vPaste',f:r=>PF_ARV.test(r.raw+' '+((masterOf(r)||[])[1]||'')),run:()=>$('vRun').click(),clr:'vClr',g:'ยา ARV'},
  neo:{to:'nePaste',f:null,run:()=>{ $('nePaste').dispatchEvent(new Event('input',{bubbles:true})); if(typeof neoRender==='function') neoRender(); },clr:'neClr',g:'ทุกรายการ'},
  cmt:{to:'cPaste',f:r=>PF_CHEMO.test(r.raw+' '+((masterOf(r)||[])[1]||'')),run:()=>$('cParse').click(),clr:'cClr',g:'ยาเคมีบำบัด'},

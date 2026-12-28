@@ -24,7 +24,7 @@ function cpSections(host){ if(!host) return; host.querySelectorAll('h2').forEach
   fb.style.cssText='position:fixed;right:16px;bottom:16px;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.25)'; const tm=document.createElement('span'); tm.className='toast'; tm.style.cssText='position:fixed;right:18px;bottom:62px;z-index:50;background:var(--surface);padding:2px 8px;border-radius:6px';
 
   const curNodes=()=>{ const sec=[...document.querySelectorAll('section[id^="p-"]')].find(s=>!s.hidden); if(!sec) return []; let nodes=[...sec.querySelectorAll('.hres')].filter(x=>x.innerText.trim());
-    if(sec.id==='p-screen'){ nodes=[$('sum'),$('rows')].filter(Boolean); const n=$('note'); if(n&&n.value) nodes.push(Object.assign(document.createElement('pre'),{textContent:n.value,style:'white-space:pre-wrap;font-family:inherit'})); } return nodes.length?nodes:[sec]; };
+    if(sec.id==='p-screen'){ nodes=[$('sysRev'),$('sum'),$('rows')].filter(Boolean); const n=$('note'); if(n&&n.value) nodes.push(Object.assign(document.createElement('pre'),{textContent:n.value,style:'white-space:pre-wrap;font-family:inherit'})); } return nodes.length?nodes:[sec]; };
   fb.onclick=()=>{ const ns=curNodes(); if(ns.length) cpNodes(ns,tm); };
   const pb=document.createElement('button'); pb.type='button'; pb.className='btn'; pb.id='prAll'; pb.textContent='🖨 พิมพ์ทั้งหน้า'; pb.title='พิมพ์ผลทั้งหมดของแท็บที่เปิดอยู่ (เลือกเครื่องพิมพ์ หรือบันทึก PDF)';
   pb.style.cssText='position:fixed;right:190px;bottom:16px;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.25);background:var(--surface)'; pb.onclick=()=>{ const ns=curNodes(); if(ns.length) prNodes(ns); };

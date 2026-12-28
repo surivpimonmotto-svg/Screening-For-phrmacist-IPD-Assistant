@@ -31,49 +31,74 @@ const TBS_DDI=[
  [/ciproflox|levoflox|moxiflox|ondansetron|domperid|haloper|amiodaron|azithro|quetiap/i,'Bdq/FQ','ระวัง QT ยาวเมื่อใช้ร่วม FQ/Bdq/Cfz — ตรวจ ECG','info'],
 ];
 function tbsRows(){ return joinLines(($('xPaste').value||'').split(/\n/)).map(parseLine).filter(Boolean); }
-function tbsIdOf(r){ const t=r.raw+' '+((masterOf(r)||[])[1]||''); return Object.keys(TBS_ID).find(k=>TBS_ID[k].test(t)); }
+function tbsIdOf(r){ const t=(r.raw+' '+((masterOf(r)||[])[1]||'')).replace(/(\w)-(?=\w)/g,'$1'); return Object.keys(TBS_ID).find(k=>TBS_ID[k].test(t)); }
 function tbsRender(){ const out=$('tbsOut'); if(!out) return; const pt=getPt(), L=pt.lab||{}, R=tbsRows(), have={}; R.forEach(r=>{ const id=tbsIdOf(r); if(id) have[id]=r; });
   const tb=Object.keys(have).filter(k=>k!=='b6'); if(!tb.length){ out.innerHTML='<div class="empty">วางคำสั่งยาวัณโรค (หรือกด ⤓ ดึงใบสั่งจากหน้าแรก) แล้วกด "ตรวจ" — จะสรุปสูตรยา ขนาด Lab อันตรกิริยา และข้อความ note ให้</div>'; $('tbsNote').value=''; return; }
-  const ab=tb.map(k=>TBS_AB[k]).join(''), fl=['inh','rifam','pza','emb'], first=fl.every(k=>have[k]), cont=have.inh&&have.rifam&&!have.pza&&!have.emb, hre=have.inh&&have.rifam&&have.emb&&!have.pza, sl=tb.some(k=>!fl.includes(k));
-  const reg=first?'HRZE — ระยะเข้มข้น (2HRZE) ของสูตรมาตรฐาน 2HRZE/4HR':cont?'HR — ระยะต่อเนื่อง (4HR)':hre?'HRE ไม่มี Z — สูตร 2HRE/7HR (รวม 9 เดือน) เช่น แพ้/ตับอักเสบจาก Z · หรือระยะต่อเนื่องที่ยังให้ E':sl?`มียาแนวที่สอง (${tb.filter(k=>!fl.includes(k)).map(k=>TBS_AB[k]).join(', ')}) — สูตร DR-TB/ทดแทน ยืนยันกับคลินิก TB`:`${ab} — สูตรไม่ครบมาตรฐาน ยืนยันเหตุผล (แพ้ยา/ตับ/ไต)`;
-  const P=[], A=(l,t)=>P.push([l,t]);
-  // ③ ขนาดยารายตัว
-  const D=tb.map(k=>{ const r=have[k], e=evaluate(r,pt,R); const top=e.items.find(i=>/^TB:/.test(i.txt))||e.items.find(i=>i.lvl!=='info'); return [k,r,e,top]; });
-  // ④ Lab
-  const uln=41, rt=v=>v!=null?`${v} (${fmtN(Math.round(v/uln*10)/10)}×ULN)`:'–';
-  const labs=[['ALT',L.alt!=null?rt(L.alt):'–',L.alt!=null&&L.alt>3*uln?'flag':L.alt!=null&&L.alt>uln?'warn':L.alt==null?'warn':'ok'],['AST',L.ast!=null?rt(L.ast):'–',L.ast!=null&&L.ast>3*uln?'flag':L.ast!=null&&L.ast>uln?'warn':L.ast==null?'warn':'ok'],
-   ['T.bilirubin',L.tbil!=null?L.tbil+' mg/dL':'–',L.tbil!=null&&L.tbil>2?'warn':L.tbil==null?'info':'ok'],['CrCl',pt.dial||(pt.crcl!=null?r1(pt.crcl)+' ml/min':'–'),pt.dial||(pt.crcl!=null&&pt.crcl<30)?'warn':pt.crcl==null?'warn':'ok'],
-   ['Uric acid (Z)',L.uric!=null?L.uric+' mg/dL':'–',have.pza&&L.uric!=null&&L.uric>9?'warn':'info'],['Plt',L.plt!=null?fmtN(L.plt):'–',L.plt!=null&&L.plt<100000?'warn':'info']];
-  if(pt.dial||(pt.crcl!=null&&pt.crcl<30)) A('warn',`ไต${pt.dial?' ('+pt.dial+')':` CrCl ${r1(pt.crcl)}`}: E และ Z ให้ 3 ครั้ง/สัปดาห์ (หลังฟอกไตในวันฟอก) · H, R ขนาดเดิม`);
-  if((L.alt!=null&&L.alt>3*uln)||(L.ast!=null&&L.ast>3*uln)) A('flag','ค่าตับ >3×ULN — ถ้ามีอาการ (หรือ >5×ULN ไม่มีอาการ) หยุด H R Z · ให้ยาที่ไม่พิษต่อตับ (E + Lfx ± Am) จนค่าตับ <2×ULN แล้วค่อยๆ เริ่มทีละตัว');
-  else if((L.alt!=null&&L.alt>uln)||(L.ast!=null&&L.ast>uln)) A('warn','ค่าตับสูงเล็กน้อย — ติดตาม LFT ทุก 1–2 สัปดาห์ในช่วง 2 เดือนแรก');
-  if(L.alt==null||L.ast==null) A('warn','ยังไม่มี ALT/AST baseline — ส่งตรวจก่อน/ช่วงเริ่มยา');
-  if(have.emb) A('info','E: ตรวจสายตา/ตาบอดสีแดง-เขียว ก่อนเริ่มและทุกเดือน (เด็กเล็กบอกอาการไม่ได้ — ระวัง)');
-  if(have.inh&&!have.b6&&!(rows||[]).some(r=>TBS_ID.b6.test(r.raw))) A('info','INH: ยังไม่พบ pyridoxine (B6) — ให้ 10–50 mg/วัน ในกลุ่มเสี่ยง (เบาหวาน สุรา HIV ไตวาย ขาดอาหาร ตั้งครรภ์/ให้นมบุตร)');
-  if(pt.preg) A('warn','ตั้งครรภ์: HRZE ใช้ได้ · หลีกเลี่ยง streptomycin/aminoglycoside · ให้ B6 ทุกราย');
-  const arv=(rows||[]).some(r=>PF_ARV&&PF_ARV.test(r.raw+' '+((masterOf(r)||[])[1]||'')));
-  A(arv?'info':'info',arv?'ผู้ป่วยได้ ARV — ตรวจอันตรกิริยา R กับ ARV ด้านล่าง/แท็บ ARV · เริ่ม ART ภายใน 2 สัปดาห์ (CD4 <50) หรือ 8 สัปดาห์':'ตรวจ Anti-HIV ในผู้ป่วยวัณโรคทุกราย (ถ้ายังไม่มีผล)');
-  // ⑤ DDI กับยาอื่นในใบสั่งหน้าแรก
+  const fl=['inh','rifam','pza','emb'], first=fl.every(k=>have[k]), cont=have.inh&&have.rifam&&!have.pza&&!have.emb, hre=have.inh&&have.rifam&&have.emb&&!have.pza;
+  const uln=41, age=+pt.age||0, bw=+pt.bw||0, mx=Math.max(L.alt||0,L.ast||0), xU=v=>v!=null?Math.round(v/uln*10)/10:null;
+  const hepTox=mx>5*uln||(mx>3*uln&&L.tbil!=null&&L.tbil>=2), hepMild=!hepTox&&mx>uln, renalLow=pt.dial||(pt.crcl!=null&&pt.crcl<30);
+  const hepDrugs=['inh','rifam','pza'].filter(k=>have[k]), spare=!hepDrugs.length&&have.emb&&(have.lfx||have.mfx)&&(have.amk||have.sm);
+  const ab=tb.map(k=>TBS_AB[k]).join(' + ');
+  const tag=l=>`<span class="tag ${l}">${LVL_TXT[l]}</span>`, li=(l,t)=>`<li>${tag(l)}<span>${t}</span></li>`, ACT=[];
+  // ① ปัจจัยผู้ป่วยที่มีผลต่อการเลือก/ขนาดยา TB
+  const F1=[];
+  F1.push(['info',`อายุ ${age||'–'} ปี · น้ำหนัก ${bw||'–'} kg${age>=60?' — <b>ผู้สูงอายุ:</b> aminoglycoside ใช้ 10 mg/kg (max 750 mg) · ระวังพิษต่อไต/หู และ QT ยาว':''}`]);
+  F1.push([renalLow?'warn':'ok',`ไต: ${pt.dial?pt.dial:pt.crcl!=null?'CrCl '+r1(pt.crcl)+' ml/min':'ยังไม่มี CrCl'} — ${renalLow?'E, Z, aminoglycoside ให้ 3 ครั้ง/สัปดาห์ · Lfx ลดขนาด':pt.crcl!=null?'ไม่ต้องปรับขนาดยา TB':'กรอก SCr/CrCl'}`]);
+  F1.push([hepTox?'flag':hepMild?'warn':mx?'ok':'warn',`ตับ: ${L.alt!=null||L.ast!=null?`AST ${L.ast??'–'} (${xU(L.ast)??'–'}×ULN) · ALT ${L.alt??'–'} (${xU(L.alt)??'–'}×ULN) · T.bil ${L.tbil??'–'}`:'ยังไม่มี ALT/AST'} — ${hepTox?'<b>เข้าเกณฑ์ตับอักเสบจากยา</b> (>5×ULN หรือ >3×ULN + bilirubin ≥2)':hepMild?'สูงเล็กน้อย ใช้สูตรเดิมได้ ติดตามใกล้ชิด':mx?'ปกติ':'ส่งตรวจ baseline'}`]);
+  const nv=v=>v===''||v==null?null:+v, K=nv(pt.k), Mg=nv(pt.mgl), lowK=K!=null&&K<3.5, lowMg=Mg!=null&&Mg<1.7;
+  if(K!=null||Mg!=null) F1.push([lowK||lowMg?'warn':'ok',`เกลือแร่: K ${K??'–'}${lowK?' ↓':''} · Mg ${Mg??'–'}${lowMg?' ↓':''}${L.na!=null?` · Na ${L.na}${L.na<135?' ↓':''}`:''} — มีผลต่อ QT (FQ) และ aminoglycoside ทำให้เสีย K/Mg`]);
+  if(pt.preg) F1.push(['warn','ตั้งครรภ์: หลีกเลี่ยง aminoglycoside/streptomycin · ให้ B6']);
+  // ② ค่าตับ → สูตรที่ควรเป็น
+  const expect=hepTox?'หยุด H R Z ชั่วคราว → ใช้สูตรที่ไม่พิษต่อตับ <b>E + Lfx + Am</b> (หรือ S) จนค่าตับ <2×ULN แล้วค่อยเริ่มยากลับทีละตัว':renalLow?'สูตรมาตรฐาน HRZE โดยปรับ E, Z เป็น 3 ครั้ง/สัปดาห์':'สูตรมาตรฐาน 2HRZE/4HR (เลือกตามระยะ)';
+  // ③ สูตรในใบสั่ง เทียบกับที่ควรเป็น
+  let regL,regT;
+  if(hepTox&&hepDrugs.length){ regL='flag'; regT=`ใบสั่งยังมี ${hepDrugs.map(k=>TBS_AB[k]).join(', ')} ทั้งที่ค่าตับเข้าเกณฑ์หยุดยา — consult แพทย์เพื่อหยุดยาที่พิษต่อตับ`; ACT.push(['flag',`หยุด ${hepDrugs.map(k=>TBS_AB[k]).join(', ')} (ค่าตับเข้าเกณฑ์ตับอักเสบจากยา) → ใช้ E + Lfx + Am`]); }
+  else if(hepTox&&spare){ regL='ok'; regT=`ใบสั่ง ${ab} = สูตรไม่พิษต่อตับ <b>สอดคล้องกับค่าตับ</b> (พักยา H R Z ไว้)`; }
+  else if(hepTox){ regL='warn'; regT=`ใบสั่ง ${ab} — ค่าตับสูง ควรเป็น E + Lfx + Am ครบ 3 ตัว (ขาด ${['emb','lfx','amk'].filter(k=>!have[k]&&!(k==='lfx'&&have.mfx)&&!(k==='amk'&&have.sm)).map(k=>TBS_AB[k]).join(', ')||'–'})`; ACT.push(['warn',regT]); }
+  else if(first){ regL='ok'; regT='HRZE ครบ — ระยะเข้มข้น (2HRZE)'; }
+  else if(cont){ regL='ok'; regT='HR — ระยะต่อเนื่อง (4HR)'; }
+  else if(hre){ regL='warn'; regT='HRE ไม่มี Z — สูตร 2HRE/7HR (9 เดือน) · ยืนยันเหตุผลที่งด Z'; ACT.push(['warn','ยืนยันเหตุผลที่ไม่มี Z (สูตร 9 เดือน)']); }
+  else if(spare){ regL='warn'; regT=`ใบสั่ง ${ab} = สูตรไม่พิษต่อตับ แต่ค่าตับไม่เข้าเกณฑ์ตับอักเสบ — ยืนยันเหตุผล (ตับอักเสบก่อนหน้า/แพ้ยา/ดื้อยา) และแผนเริ่ม H R Z กลับ`; ACT.push(['warn','ยืนยันเหตุผลที่ใช้สูตรไม่พิษต่อตับ และแผนเริ่มยา H R Z กลับ']); }
+  else { regL='warn'; regT=`ใบสั่ง ${ab} — ไม่ครบสูตรมาตรฐาน (ไม่มี ${fl.filter(k=>!have[k]).map(k=>TBS_AB[k]).join(', ')}) · ยืนยันเหตุผล (แพ้ยา/ตับ/ไต/ดื้อยา)`; ACT.push(['warn','ยืนยันเหตุผลที่สูตรไม่ครบมาตรฐาน']); }
+  // ④ ขนาดยาทีละตัว — คำตัดสินหลัก + เหตุผลทุกข้อที่ไม่ใช่ข้อมูล
+  const D=tb.map(k=>{ const r=have[k], e=evaluate(r,pt,R); const its=e.items.filter(i=>i.lvl!=='info'&&!/^HAD/.test(i.txt)); return [k,r,e,its]; });
+  D.forEach(([k,r,e,its])=>its.filter(i=>i.lvl==='flag'||i.lvl==='warn').forEach(i=>ACT.push([i.lvl,`${TBS_AB[k]}: ${i.txt.replace(/^TB:\s*/,'')}`])));
+  const doseOf=(r,e)=>e.D!=null?`${fmtN(e.D)} mg${bw?` (${fmtN(Math.round(e.D/bw*10)/10)} mg/kg)`:''}${r.weekly&&r.weekly.covered?` · ${r.weekly.covered.length} วัน/สัปดาห์`:''}`:'–';
+  // ⑤ ความปลอดภัย/ติดตาม — เฉพาะยาที่มีในใบสั่ง
+  const S=[];
+  if(have.amk||have.sm){ S.push([lowK||lowMg?'warn':'info',`${have.amk?'Am':'S'}: ตรวจ SCr สัปดาห์ละ 1–2 ครั้ง · การได้ยิน/เสียงในหู/เวียนศีรษะ (audiogram ก่อนเริ่มและทุกเดือน) · K, Mg (ยาทำให้เสียเกลือแร่)${lowK||lowMg?' — <b>ตอนนี้ '+[lowK?'K ต่ำ':'',lowMg?'Mg ต่ำ':''].filter(Boolean).join(', ')+' ให้แก้ไข</b>':''}`]); }
+  if(have.lfx||have.mfx){ const qt=age>=65||lowK||lowMg; S.push([qt?'warn':'info',`${have.lfx?'Lfx':'Mfx'}: QT ยาว — ตรวจ EKG (QTc) ก่อนเริ่ม/สัปดาห์แรก${qt?` <b>(ปัจจัยเสี่ยง: ${[age>=65?'อายุ ≥65':'',lowK?'K ต่ำ':'',lowMg?'Mg ต่ำ':''].filter(Boolean).join(', ')})</b> แก้ K ≥4, Mg ≥2`:''} · เอ็นอักเสบ/ฉีกขาด (ผู้สูงอายุ, steroid) · ระวังน้ำตาลผิดปกติ · ให้ห่างยาลดกรด/แคลเซียม/เหล็ก ≥2 ชม.`]); if(qt) ACT.push(['warn',`Lfx + ${[lowK?'K ต่ำ':'',lowMg?'Mg ต่ำ':'',age>=65?'อายุมาก':''].filter(Boolean).join(' + ')}: ตรวจ EKG/QTc และแก้เกลือแร่`]); }
+  if(have.emb) S.push(['info','E: ตรวจสายตา/ตาบอดสีแดง-เขียว ก่อนเริ่มและทุกเดือน']);
+  if(hepTox) S.push(['warn','ตับ: ตรวจ LFT ทุก 1 สัปดาห์ (หรือทุก 3–7 วัน) ระหว่างพักยา · หลีกเลี่ยงยาพิษต่อตับอื่น (paracetamol >2 g/วัน, สุรา)']);
+  else if(hepDrugs.length) S.push([hepMild?'warn':'info','ตับ: LFT ทุก 2 สัปดาห์ช่วง 2 เดือนแรก/เมื่อมีอาการ']);
+  if(have.inh&&!have.b6&&!(rows||[]).some(r=>TBS_ID.b6.test(r.raw))) S.push(['info','INH: ยังไม่พบ pyridoxine (B6) — ให้ 10–50 mg/วัน ในกลุ่มเสี่ยง']);
   const others=(rows||[]).filter(r=>!tbsIdOf(r)), dd=[];
   others.forEach(r=>{ const t=r.raw+' '+((masterOf(r)||[])[1]||''); TBS_DDI.forEach(([re,by,msg,l])=>{ if(re.test(t)&&(by.includes('R')&&have.rifam||by==='H'&&have.inh||by==='Z'&&have.pza||by==='Bdq/FQ'&&(have.bdq||have.lfx||have.mfx||have.cfz))&&!dd.some(x=>x[0]===r&&x[2]===msg)) dd.push([r,by,msg,l]); }); });
   const nm=r=>{ const m=masterOf(r); return (m&&m[1]||r.raw).replace(/\s+\d.*$/,'').slice(0,40); };
-  const tag=l=>`<span class="tag ${l}">${LVL_TXT[l]}</span>`;
-  out.innerHTML=`<h2>สรุปยาวัณโรค</h2>
+  dd.forEach(([r,by,msg,l])=>S.push([l,`<b>${esc(nm(r))}</b> + ${by}: ${esc(msg)}`]));
+  // ⑥ แผนต่อไป
+  const plan=hepTox?'เมื่อ ALT/AST <2×ULN และอาการดีขึ้น → เริ่ม R ก่อน (3–7 วัน ตรวจ LFT) → H → พิจารณา Z (ไม่ใช้ Z ถ้าตับอักเสบรุนแรง) · ใช้ "แผนเริ่มยาวัณโรคกลับ" ด้านล่าง':spare?'กำหนดวันตรวจ LFT และแผนเริ่ม H R Z กลับ (ถ้าไม่มีข้อห้าม)':first?'ครบ 2 เดือน → ส่งเสมหะ แล้วเปลี่ยนเป็น HR (4 เดือน)':'ติดตามผลเสมหะ/อาการตามระยะการรักษา';
+  ACT.sort((a,b)=>(b[0]==='flag')-(a[0]==='flag'));
+  const head=ACT.length?`<div class="band ${ACT.some(a=>a[0]==='flag')?'f':'w'}" style="margin:0 0 10px"><b>สิ่งที่ต้องทำ (${ACT.length})</b><ol style="margin:4px 0 0 18px;padding:0">${ACT.map(([l,t])=>`<li>${t}</li>`).join('')}</ol></div>`:`<div class="band" style="margin:0 0 10px;background:#dcfce7;border-color:#16a34a"><b>✓ สูตรและขนาดยาเหมาะสม</b> — ติดตามตามข้อ ⑤</div>`;
+  out.innerHTML=`<h2>สรุปยาวัณโรค — พิจารณาทีละขั้น</h2>${head}
    <dl class="rxdl">
-    <dt>① ผู้ป่วย</dt><dd>${esc(pfPatientLine?pfPatientLine().replace(/<[^>]+>/g,''):'')}</dd>
-    <dt>② สูตรยา</dt><dd><b>${esc(reg)}</b>${!first&&!cont?` · ยาที่ไม่มีในใบสั่ง: ${fl.filter(k=>!have[k]).map(k=>TBS_AB[k]).join(', ')||'–'}`:''}</dd>
-    <dt>③ ขนาดยา</dt><dd><ul class="msgs">${D.map(([k,r,e,t])=>`<li>${tag(e.status==='flag'?'flag':e.status==='warn'?'warn':e.status==='ok'?'ok':'info')}<span><b>${TBS_AB[k]}</b> ${esc(r.raw.replace(/\s+/g,' ').trim().slice(0,70))} — ${esc(t?t.txt.replace(/^TB:\s*/,''):'—')}</span></li>`).join('')}</ul></dd>
-    <dt>④ Lab</dt><dd><div style="display:flex;flex-wrap:wrap;gap:6px">${labs.map(([n,v,l])=>`<span class="pill ${l==='flag'?'flag':l==='warn'?'warn':l==='ok'?'ok':'none'}" style="font-weight:600">${n} ${esc(String(v))}</span>`).join('')}</div>
-      <ul class="msgs" style="margin-top:6px">${P.map(([l,t])=>`<li>${tag(l)}<span>${esc(t)}</span></li>`).join('')}</ul></dd>
-    <dt>⑤ อันตรกิริยา</dt><dd>${dd.length?`<ul class="msgs">${dd.map(([r,by,msg,l])=>`<li>${tag(l)}<span><b>${esc(nm(r))}</b> + ${by}: ${esc(msg)}</span></li>`).join('')}</ul>`:`<span class="hint">${others.length?`ตรวจยาอื่น ${others.length} รายการในใบสั่งหน้าแรก — ไม่พบอันตรกิริยาสำคัญกับยาวัณโรค`:'ไม่มียาอื่นในใบสั่งหน้าแรก (วางใบสั่งทั้งหมดที่แท็บตรวจใบสั่งยาเพื่อตรวจอันตรกิริยา)'}</span>`}</dd>
-    <dt>⑥ คำแนะนำ</dt><dd>กินยาวันละครั้งพร้อมกันทุกเม็ด ตอนท้องว่าง (ก่อนนอน/ก่อนอาหารเช้า 1 ชม.) ทุกวันไม่ขาด (DOT) · ปัสสาวะ/น้ำตาสีส้มจาก R (ปกติ) · อาการตับอักเสบ (เบื่ออาหาร คลื่นไส้ ตัวเหลือง) ผื่น ตามัว ชาปลายมือเท้า → กลับมาพบแพทย์ · งดสุรา</dd>
+    <dt>① ผู้ป่วย</dt><dd><ul class="msgs">${F1.map(([l,t])=>li(l,t)).join('')}</ul></dd>
+    <dt>② ควรใช้สูตร</dt><dd>${expect}</dd>
+    <dt>③ สูตรในใบสั่ง</dt><dd><ul class="msgs">${li(regL,regT)}</ul></dd>
+    <dt>④ ขนาดยา</dt><dd><ul class="msgs">${D.map(([k,r,e,its])=>`<li>${tag(e.status==='flag'?'flag':e.status==='warn'?'warn':'ok')}<span><b>${TBS_AB[k]}</b> ${esc(doseOf(r,e))}${its.length?'<br>'+its.map(i=>`${i.lvl==='ok'?'✓':i.lvl==='flag'?'✗':'⚠'} ${esc(i.txt.replace(/^TB:\s*/,''))}`).join('<br>'):''}</span></li>`).join('')}</ul></dd>
+    <dt>⑤ ติดตาม/ความปลอดภัย</dt><dd><ul class="msgs">${S.map(([l,t])=>li(l,t)).join('')||'<li class="hint">–</li>'}</ul>${!others.length?'<span class="hint">วางใบสั่งทั้งหมดที่แท็บตรวจใบสั่งยาเพื่อตรวจอันตรกิริยากับยาอื่น</span>':''}</dd>
+    <dt>⑥ แผนต่อไป</dt><dd>${plan}</dd>
+    <dt>⑦ แนะนำผู้ป่วย</dt><dd>กินยาวันละครั้งพร้อมกันทุกเม็ด ทุกวันไม่ขาด${have.rifam?' · ปัสสาวะ/น้ำตาสีส้มจาก R (ปกติ)':''} · ตัวเหลือง คลื่นไส้ ผื่น ตามัว${have.amk||have.sm?' หูอื้อ เวียนศีรษะ':''}${have.lfx||have.mfx?' ใจสั่น ปวดเอ็น':''} → แจ้งแพทย์/พยาบาล · งดสุรา</dd>
    </dl>`;
-  const nl=[`สรุปยาวัณโรค: ${reg}`,
-   ...D.map(([k,r,e,t])=>`  ${TBS_AB[k]}: ${r.raw.replace(/\s+/g,' ').trim()} → ${e.status==='ok'?'OK':e.status==='flag'?'ต้อง consult':'ทบทวน'}${t?' — '+t.txt.replace(/^TB:\s*/,''):''}`),
-   `Lab: ${labs.map(([n,v])=>`${n} ${v}`).join(' · ')}`,
-   ...P.filter(([l])=>l!=='info').map(([,t])=>'  ⚠ '+t),
-   ...(dd.length?['DDI:',...dd.map(([r,by,msg])=>`  ${nm(r)} + ${by}: ${msg}`)]:[]),
-   'Monitor: LFT (ทุก 2 สัปดาห์ช่วง 2 เดือนแรก/เมื่อมีอาการ) · สายตา (E) · uric acid/ปวดข้อ (Z) · ผื่น · adherence'];
+  const strip=t=>t.replace(/<[^>]+>/g,'');
+  const nl=[`สรุปยาวัณโรค (${ab})`,
+   ...(ACT.length?['สิ่งที่ต้องทำ:',...ACT.map(([,t],i)=>`  ${i+1}) ${strip(t)}`)]:['สูตรและขนาดยาเหมาะสม']),
+   `① ผู้ป่วย: ${F1.map(([,t])=>strip(t)).join(' | ')}`,
+   `② ควรใช้สูตร: ${strip(expect)}`,
+   `③ สูตรในใบสั่ง: ${strip(regT)}`,
+   '④ ขนาดยา:',...D.map(([k,r,e,its])=>`  ${TBS_AB[k]} ${doseOf(r,e)} → ${e.status==='ok'?'OK':e.status==='flag'?'ต้อง consult':'ทบทวน'}${its.length?' — '+its.map(i=>i.txt.replace(/^TB:\s*/,'')).join(' · '):''}`),
+   `⑤ ติดตาม: ${S.map(([,t])=>strip(t)).join(' | ')}`,
+   `⑥ แผนต่อไป: ${strip(plan)}`];
   $('tbsNote').value=nl.join('\n'); }
 // ---- ล้างแผน rechallenge เมื่อเปลี่ยนผู้ป่วย/วางใบสั่งใหม่
 function tbrReset(){ if(!$('tbrBox')) return; TBR_SIGNS.forEach(([k])=>{ const el=$('tbr_'+k); if(el) el.checked=false; }); ['tbrStart','tbrNote'].forEach(id=>$(id).value=''); $('tbrUln').value=41;

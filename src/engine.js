@@ -227,7 +227,7 @@ function parseLine(raw){
       if(dv) sig=sig.replace(dv[0],' '); if(dr) sig=sig.replace(dr[0],' '); if(dm) sig=sig.replace(dm[0],' '); } }
   if(row.stated) sig=sig.replace(row.stated.raw,' ');
   const vol=sig.match(/(?<![\/\d.])(\d+(?:\.\d+)?|\d*[½¼¾])\s*(ml|cc|ซีซี|มล)(?![a-z])/i), tsp=sig.match(/(\d+(?:\.\d+)?|\d*[½¼¾])\s*ช้อนชา/);
-  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses)(?![a-z])/i)
+  const cnt=sig.match(/ครั้งละ\s*(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*(เม็ด|แคปซูล|cap|tab|ขวด|vial|amp)?/i)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\s*[x×*]\s*\d/)||sig.match(/(?:^|\s)(\d+(?:\.\d+)?|\d*[½¼¾])\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|vial|amp|puffs?|กด|สูด|dose|doses|nebules?|respules?|neb|หลอด)(?![a-z])/i)
     ||sig.match(/(?:สูด|พ่น|กด)(?:ยา)?\s*(\d+)\s*(?:ครั้ง|ที|กด|puffs?)(?!\s*(?:\/|ต่อ)\s*วัน)/i);   // "สูด 2 ครั้ง วันละ 2 ครั้ง" = 2 สูดต่อครั้ง
   const rngC=sig.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(tab|tabs|cap|caps|เม็ด|แคปซูล|ช้อนชา|ml|cc)/i);
   if(rngC){row.issues.push(`สั่งเป็นช่วง ${rngC[1]}-${rngC[2]} — ตรวจที่ขนาดสูงสุด`);}
@@ -302,7 +302,11 @@ function parseLine(raw){
     wk.weekUnits=weekUnits; wk.mgU=mgU; wk.mgWeek=mgU!=null?weekUnits*mgU:null;
     wk.maxUnits=Math.max(...wk.segs.filter(s=>s.units!=null).map(s=>s.units*(s.tpd||1)));
     const tpdSet=[...new Set(wk.segs.filter(s=>!s.noDays).map(s=>s.tpd||1))];
-    if(unitsSet.length===1&&unitsSet[0]!=null&&tpdSet.length===1){row.doseVal=unitsSet[0];row.doseUnit=wkMl?'ml':'unit';row.F=wk.covered.length*tpdSet[0]/7; if(wkMl){ row.weekly.ml=true; row.formIdx=fi; } if(wk.segs.length===1&&!wfLike&&missing.length) row.weekly.nPerWeek=wk.covered.length;}
+    // "750 mg วันละ 1 ครั้ง จ-ศ" → ตัวเลขคือ mg ไม่ใช่จำนวนเม็ด/ขวด
+    if(explicit!=null&&expUnit&&!/^(ml|cc)$/i.test(expUnit)&&unitsSet.length===1&&unitsSet[0]===explicit&&tpdSet.length===1){ const mg=toUnit(explicit,expUnit,drug);
+      wk.mgDose=mg; wk.segs.forEach(sg=>{ if(sg.units===explicit) sg.mg=mg; }); wk.mgU=null; wk.mgWeek=mg*wk.covered.length*tpdSet[0]; wk.weekUnits=null;
+      row.doseVal=mg; row.doseUnit='mg'; row.F=wk.covered.length*tpdSet[0]/7; row.formIdx=fi; if(wk.segs.length===1&&missing.length) row.weekly.nPerWeek=wk.covered.length; }
+    else if(unitsSet.length===1&&unitsSet[0]!=null&&tpdSet.length===1){row.doseVal=unitsSet[0];row.doseUnit=wkMl?'ml':'unit';row.F=wk.covered.length*tpdSet[0]/7; if(wkMl){ row.weekly.ml=true; row.formIdx=fi; } if(wk.segs.length===1&&!wfLike&&missing.length) row.weekly.nPerWeek=wk.covered.length;}
     else if(mgU!=null){row.doseVal=Math.round(weekUnits*mgU/7*100)/100;row.doseUnit='mg';row.F=1;row.formIdx=fi; wk.avgOnly=true;}
     else {row.F=null;}
   } else {
@@ -459,8 +463,8 @@ function evaluate(row,pt,rows){
   if(row.weekly){const w=row.weekly, mu=w.mgU;
     { const wu=w.segs.filter(s=>!s.noDays&&s.units!=null).reduce((a,s)=>a+s.units*(s.tpd||1)*s.days.length,0), dp=dispOf(row.raw);
       const tabs=d=>Math.ceil(wu*d/7-1e-9);
-      if(wu>0&&!w.ml) add('info',dp?`จ่ายตามคำสั่ง "${dp.txt}": ${fmtN(wu)} เม็ด/สัปดาห์ × ${fmtN(dp.days/7)} สัปดาห์ = ${tabs(dp.days)} เม็ด${mu?` (${mu} mg)`:''}${dp.days%7?' — ไม่ครบสัปดาห์ จำนวนขึ้นกับวันเริ่ม ดูแท็บ Warfarin':''}`:`จำนวนจ่าย: ${fmtN(wu)} เม็ด/สัปดาห์ · 2 สัปดาห์ = ${tabs(14)} · 4 สัปดาห์ = ${tabs(28)} เม็ด${mu?` (${mu} mg)`:''}`); }
-    const segTxt=w.segs.filter(s=>!s.noDays).map(s=>{const t=s.tpd||1;return `${s.days.map(d=>DAY_TH[d]).join(',')} ${s.units??'?'} ${w.ml?'ml':'เม็ด'}${t>1?` × ${t} ครั้ง/วัน`:''}${mu!=null&&s.units!=null?` (${t>1?fmtN(s.units*mu)+' mg/ครั้ง = '+fmtN(s.units*mu*t)+' mg/วัน':fmtN(s.units*mu)+' mg'})`:''}`;}).join(' / ');
+      if(wu>0&&!w.ml&&w.mgDose==null) add('info',dp?`จ่ายตามคำสั่ง "${dp.txt}": ${fmtN(wu)} เม็ด/สัปดาห์ × ${fmtN(dp.days/7)} สัปดาห์ = ${tabs(dp.days)} เม็ด${mu?` (${mu} mg)`:''}${dp.days%7?' — ไม่ครบสัปดาห์ จำนวนขึ้นกับวันเริ่ม ดูแท็บ Warfarin':''}`:`จำนวนจ่าย: ${fmtN(wu)} เม็ด/สัปดาห์ · 2 สัปดาห์ = ${tabs(14)} · 4 สัปดาห์ = ${tabs(28)} เม็ด${mu?` (${mu} mg)`:''}`); }
+    const segTxt=w.mgDose!=null?w.segs.filter(s=>!s.noDays).map(s=>`${s.days.map(d=>DAY_TH[d]).join(',')} ${fmtN(s.mg??w.mgDose)} mg${(s.tpd||1)>1?` × ${s.tpd} ครั้ง/วัน`:''}`).join(' / '):w.segs.filter(s=>!s.noDays).map(s=>{const t=s.tpd||1;return `${s.days.map(d=>DAY_TH[d]).join(',')} ${s.units??'?'} ${w.ml?'ml':'เม็ด'}${t>1?` × ${t} ครั้ง/วัน`:''}${mu!=null&&s.units!=null?` (${t>1?fmtN(s.units*mu)+' mg/ครั้ง = '+fmtN(s.units*mu*t)+' mg/วัน':fmtN(s.units*mu)+' mg'})`:''}`;}).join(' / ');
     if(w.off&&w.off.length) add('info',`หยุดยา: ${w.off.map(d=>DAY_TH[d]).join(', ')}`);
     add('info',`สูตรรายวันในสัปดาห์: ${segTxt}${w.mgWeek!=null?` = ${fmtN(w.mgWeek)} mg/สัปดาห์ (เฉลี่ย ${fmtN(w.mgWeek/7)} mg/วัน)`:''}`);
     if(mu!=null&&w.maxUnits*mu>10&&row.drugId==='warfarin') add('warn',`Warfarin วันที่สูงสุด ${fmtN(w.maxUnits*mu)} mg/วัน (>10 mg) — ยืนยันขนาด`);}
@@ -583,7 +587,10 @@ function evalTB(d,D,F,pt,add,res){
   else if(inRange) add(tab!=null?'warn':'ok',`TB: ${r0(day)} mg (${r1(day/bw)} mg/kg) อยู่ในช่วง ${rng}${tab!=null?` แต่ต่างจากตาราง ${wlab} (${tab} mg)`:''}`);
   else if(r.kg&&day<lo*0.9) add('warn',`TB: dose ต่ำเกินไป ${r0(day)} mg (${r1(day/bw)} mg/kg) → ${exp}`);
   else if(tab!=null&&day<tab) add('warn',`TB: dose ต่ำเกินไป ${r0(day)} mg → ${exp}`);
+  else if(adult&&/^levo/.test(d.id)&&Math.abs(day-(bw>=46?1000:bw>=30?750:500))<1) add('warn',`TB: ${r0(day)} mg (${r1(day/bw)} mg/kg) ต่างจาก${exp} แต่ตรงแถบน้ำหนัก WHO (30–45 kg 750 mg · 46–70 kg 1,000 mg) — ใช้ได้ ยืนยันกับแพทย์ว่าจะใช้ตาม รพ. หรือ WHO`);
   else add('flag',`TB: ${r0(day)} mg ไม่ตรงคำแนะนำ → ${exp}`);
+  // aminoglycoside ในผู้สูงอายุ: WHO แนะนำ 10 mg/kg (max 750 mg) เมื่ออายุ >59 ปี — ลดพิษต่อไต/หู
+  if(adult&&/^(amikacin|streptomycin|kanamycin)/.test(d.id)&&+pt.age>=60&&day/bw>11){ const ix=res.items.findIndex(i=>i.lvl==='ok'&&/^TB: .*อยู่ในช่วง/.test(i.txt)); if(ix>=0) res.items[ix]={lvl:'info',txt:res.items[ix].txt.replace(/^TB: /,'TB (ผู้ใหญ่ทั่วไป): ')}; add('warn',`อายุ ${pt.age} ปี (>59): แนะนำ 10 mg/kg/ครั้ง (max 750 mg) = ${r0(Math.min(10*bw,750))} mg — ขณะนี้ ${r1(day/bw)} mg/kg · เสี่ยงพิษต่อไตและหู (ตรวจ SCr, การได้ยิน, K/Mg)`); }
   if(F>1.05) add('warn','ยา TB ควรให้วันละครั้ง (ไม่แบ่งให้)');
   if(adult&&r.renal3x){
     if(pt.dial==='CAPD'){ if(r.capd) add('warn',r.capd); }
@@ -592,7 +599,8 @@ function evalTB(d,D,F,pt,add,res){
       if(imp){ if(F>=0.9) add('flag',`${pt.dial||'CrCl ≤'+cut}: ขนาดเดิม ปรับเป็น 3 ครั้ง/สัปดาห์${pt.dial==='HD'?' ให้หลังฟอกเท่านั้น':''}`);
         else if(Math.abs(F-3/7)<0.05) add('ok','ปรับเป็น 3 ครั้ง/สัปดาห์ ตามการทำงานของไตแล้ว');
         else add('warn','ความถี่ไม่ตรงคำแนะนำ (ควร 3 ครั้ง/สัปดาห์)'); }
-      else if(F<0.9&&pt.crcl!=null) add('warn','ให้ 3 ครั้ง/สัปดาห์ ทั้งที่ CrCl >'+cut+' — ตรวจสอบ');
+      else if(F<0.9&&F>=0.65&&pt.crcl!=null) add('ok',`ให้ ${Math.round(F*7)} วัน/สัปดาห์ (เช่น จ–ศ) — ใช้ได้ในระยะเข้มข้น · CrCl ${fmtN(pt.crcl)} ไม่ต้องลดเป็น 3 ครั้ง/สัปดาห์`);
+      else if(F<0.65&&pt.crcl!=null) add('warn',`ให้ ${Math.round(F*7)} ครั้ง/สัปดาห์ ทั้งที่ CrCl ${fmtN(pt.crcl)} (>${cut}) — ปกติให้วันละครั้งทุกวัน/5–7 วันต่อสัปดาห์ · ยืนยันเหตุผล (เช่น ระยะต่อเนื่อง หรือลดพิษต่อหู/ไต)`);
       else if(pt.crcl==null&&!pt.dial) add('info','ไม่มี CrCl — ถ้า CrCl ≤30 ต้องปรับเป็น 3 ครั้ง/สัปดาห์');
     }
   }

@@ -32,8 +32,28 @@ function pfFind(){ const o=$('pfOut'); if(!o) return; const kg=+$('pfKg').value|
   box.innerHTML=`<h2 style="margin:0 0 6px">หาขนาดยาน้ำจากน้ำหนัก (ใช้บ่อย)</h2>
    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
     <label class="f">น้ำหนัก (kg)<input id="pfKg" type="number" step="any" inputmode="decimal" style="width:110px"></label>
-    <label class="f" style="flex:1;min-width:260px">ยา<select id="pfDrug">${PF_DRUGS.map(d=>`<option value="${d.k}">${d.n}</option>`).join('')}</select></label></div>
-   <div id="pfOut" style="margin-top:6px"></div><p class="hint" style="margin:6px 0 0">ปัดเป็น 0.5 ml · ตรวจข้อบ่งใช้และขนาดสูงสุดก่อนจ่าย — ขนาดตาม DIS 2568 / ฉลากยา</p>`;
+    <label class="f" style="flex:1;min-width:260px">ยา<select id="pfDrug"><option value="">— เลือกยา (หรือกด ⤓ ดึงใบสั่งจากหน้าแรก) —</option>${PF_DRUGS.map(d=>`<option value="${d.k}">${d.n}</option>`).join('')}</select></label></div>
+   <div id="pfHit" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div><div id="pfOut" style="margin-top:6px"></div><p class="hint" style="margin:6px 0 0">ปัดเป็น 0.5 ml · ตรวจข้อบ่งใช้และขนาดสูงสุดก่อนจ่าย — ขนาดตาม DIS 2568 / ฉลากยา</p>`;
   card.parentNode.insertBefore(box,card);
   const sync=()=>{ const b=$('bw'); if(b&&b.value&&!$('pfKg').value) $('pfKg').value=b.value; pfFind(); };
-  $('pfKg').addEventListener('input',pfFind); $('pfDrug').addEventListener('change',pfFind); const b=$('bw'); if(b) b.addEventListener('input',()=>{ $('pfKg').value=b.value; pfFind(); }); sync(); })();
+  $('pfKg').addEventListener('input',e=>{ if(e.isTrusted) $('pfKg').dataset.manual='1'; pfFind(); }); $('pfDrug').addEventListener('change',pfFind); const b=$('bw'); if(b) b.addEventListener('input',()=>{ $('pfKg').value=b.value; pfFind(); }); sync(); })();
+
+/* เชื่อมกับใบสั่ง: เลือกยาให้อัตโนมัติจากรายการยาน้ำ (ช่องยาน้ำเด็ก + ใบสั่งหน้าแรก) และใช้น้ำหนักผู้ป่วยปัจจุบัน — ไม่ค้างยา/น้ำหนักของเคสก่อน */
+const PF_MAP=[[/augmentin|amox[a-z]*\s*[+\/&-]?\s*clav|amoxiclav|co-?amoxiclav/i,t=>/457|400/.test(t)?'aug457':/228|200/.test(t)?'aug228':/156|125/.test(t)?'aug156':'aug457'],
+ [/amoxi(?:cillin)?(?![^\n]*clav)/i,t=>/125/.test(t)?'amx125':'amx250'],[/dicloxa/i,'dcx62'],[/azith|zithromax/i,'azi200'],[/cefdinir|omnicef/i,'cdn125'],
+ [/cephalexin|cefalexin|keflex/i,'cpx125'],[/co-?trimox|bactrim|sulfameth|smx/i,'smx'],[/paracetamol|acetaminophen|tylenol|tempra/i,t=>/250/.test(t)?'para250':'para120'],[/ibuprofen|brufen/i,'ibu100']];
+function pfDetect(){ const src=[($('lpPaste')||{}).value||'', ...(typeof rows!=='undefined'?rows:[]).map(r=>r.raw||'')].join('\n').split(/\n/).filter(l=>l.trim());
+  const hit=[]; src.forEach(l=>{ for(const [re,k] of PF_MAP){ if(re.test(l)){ const key=typeof k==='function'?k(l):k; if(!hit.some(h=>h.k===key)) hit.push({k:key,l:l.trim()}); break; } } }); return hit; }
+function pfSync(force){ const kg=$('pfKg'), bw=$('bw'); if(!kg) return;
+  if(bw&&(force||kg.dataset.manual!=='1')){ kg.value=bw.value||''; if(force) delete kg.dataset.manual; }
+  const hit=pfDetect(), sel=$('pfDrug'), box=$('pfHit');
+  if(hit.length&&(force||!hit.some(h=>h.k===sel.value))) sel.value=hit[0].k; else if(!hit.length&&force) sel.value='';
+  box.innerHTML=hit.length?'<span class="hint">ยาน้ำในใบสั่ง:</span>'+hit.map(h=>`<button type="button" class="btn sm${h.k===sel.value?' pri':''}" data-k="${h.k}" title="${esc(h.l)}">${esc(PF_DRUGS.find(d=>d.k===h.k).n.split(' (')[0])}</button>`).join(''):'';
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sel.value=b.dataset.k; pfSync(false); });
+  pfFind(); }
+setTimeout(function(){ if(!$('pfDrug')) return; $('pfDrug').value='';
+  const lp=$('lpPaste'); if(lp) lp.addEventListener('input',()=>pfSync(false));
+  if(typeof pfPull==='function') pfPull=(o=>function(t,m){ const r=o.apply(this,arguments); if(t==='liq') setTimeout(()=>pfSync(true),0); return r; })(pfPull);
+  if(typeof tab==='function') tab=(o=>function(n){ o.apply(this,arguments); if(n==='liq') setTimeout(()=>pfSync(false),0); })(tab);
+  const ca=$('clearAll'); if(ca) ca.addEventListener('click',()=>setTimeout(()=>{ delete $('pfKg').dataset.manual; pfSync(true); },0));
+  pfSync(true); },0);

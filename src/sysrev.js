@@ -32,6 +32,7 @@ function srRender(evs){ let box=$('sysRev'); const sum=$('sum'); if(!sum) return
   if(has(/cyclophos|doxorub|carboplat|cisplat|paclitax|vincrist|etoposid|gemcitab|methotrex.*inj|cytarab|fluorouracil/i)) C.push('ยาเคมีบำบัด — ตรวจ regimen/BSA ที่แท็บ "เคมีบำบัด"');
   if(pt.isPed) C.push('ผู้ป่วยเด็ก — ขนาดยาคิด mg/kg');
   if(typeof copdCtx==='function'){ const t=copdCtx(); if(t) C.push(t); }
+  if(typeof dmCtx==='function'){ const t=dmCtx(); if(t) C.push(t); }
   // ③ ทีละยา
   const ord={flag:0,warn:1,ok:2,none:3}, idx=rows.map((r,i)=>i).sort((a,b)=>ord[evs[a].status]-ord[evs[b].status]);
   const why=e=>{ const its=e.items.filter(i=>!/^HAD \(/.test(i.txt)); const f=its.find(i=>i.lvl==='flag')||its.find(i=>i.lvl==='warn')||its.find(i=>i.lvl==='ok')||its[0]; return f?f.txt:'—'; };

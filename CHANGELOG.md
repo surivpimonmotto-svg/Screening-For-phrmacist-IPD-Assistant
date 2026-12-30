@@ -2,6 +2,11 @@
 
 รูปแบบการเขียน (เพิ่มรายการใหม่ไว้ **บนสุด**):
 ```
+## v0.51.0 — เบาหวานตาม ADA 2027
+- ตรวจอัตโนมัติ: DPP-4i ร่วม GLP-1 RA/GIP-GLP-1 RA (ไม่จับคู่) · SGLT2i ตาม eGFR (เริ่มได้ ≥20) + หยุดชั่วคราวเมื่องดอาหาร/ป่วย/ก่อนผ่าตัด + euglycemic DKA · เพิ่ม SGLT2i/GLP-1 RA ขณะมี SU/insulin → ทบทวนขนาด · pioglitazone กับ HF · finerenone (eGFR ≥25, K, ห้ามร่วม strong CYP3A4 inhibitor) · basal insulin รายสัปดาห์
+- กล่องพิจารณาอย่างเป็นระบบ ② บริบท: สรุปยาเบาหวาน + eGFR
+- คู่มือย่อ: การ์ด "เบาหวานชนิดที่ 2 — ยาตาม ADA 2027" (โรคร่วม→ยา, ความดัน 140/90, statin/PREVENT, LDL 100·70·55)
+
 ## v0.50.0 — COPD ตาม GOLD 2027
 - ช่อง ☐ COPD (หรือพบคำว่า COPD/emphysema ในข้อมูลผู้ป่วย/ใบสั่ง) → ตรวจตาม GOLD 2027:
   LABA+ICS ไม่มี LAMA (ไม่แนะนำเริ่ม) · ICS เทียบ eosinophil (WBC × %eos: <100 / ≥100 / ≥300) · ไม่มียาบรรเทาอาการ · theophylline/aminophylline ช่วงกำเริบ (ไม่แนะนำ) · systemic steroid ≤5 วัน · ยาฆ่าเชื้อ 5 วันเมื่อมีข้อบ่งใช้

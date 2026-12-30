@@ -2,6 +2,10 @@
 
 รูปแบบการเขียน (เพิ่มรายการใหม่ไว้ **บนสุด**):
 ```
+## v0.53.0 — ไมเกรน (ICHD-3 · IHS 2024–2025 · AHS ED 2025 · AAN/AHS 2026)
+- ตรวจใบสั่ง: ergotamine + strong CYP3A4 inhibitor (ห้าม) · ergot + triptan · triptan เกินขนาด/วัน · rizatriptan + propranolol · triptan + MAOI/serotonergic · ergot ตั้งครรภ์ · triptan ≥65 ปี · flunarizine/topiramate/CGRP
+- คู่มือย่อ: การ์ด "ไมเกรน" — วินิจฉัย ICHD-3, สัญญาณอันตราย, ยาระงับปวดตามขั้น + เพดานกัน MOH, ห้องฉุกเฉิน, ยาป้องกันตามหลักฐาน/โรคร่วม, MOH, กลุ่มพิเศษ, คำแนะนำร้านยา
+
 ## v0.52.0 — น้ำลายไหลจาก Clozapine (off-label)
 - Clozapine ในใบสั่ง: แนะนำลำดับรักษาน้ำลายไหล (ยาเฉพาะที่ในปากก่อนยากิน) · เตือนเมื่อมียา anticholinergic ≥2 ตัวร่วม (ท้องผูกรุนแรง/ileus)
 - ยาที่ใช้ร่วม (atropine 1% หยดใต้ลิ้น, ipratropium พ่นใต้ลิ้น, hyoscine, trihexyphenidyl, diphenhydramine, CPM, clonidine, botulinum toxin) → ขนาด off-label + ข้อควรระวัง · atropine eye drop ที่เขียน "หยอดตา" → เตือนให้ระบุ "หยดใต้ลิ้น"

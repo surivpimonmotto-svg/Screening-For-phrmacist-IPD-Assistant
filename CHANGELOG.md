@@ -2,6 +2,11 @@
 
 รูปแบบการเขียน (เพิ่มรายการใหม่ไว้ **บนสุด**):
 ```
+## v0.52.0 — น้ำลายไหลจาก Clozapine (off-label)
+- Clozapine ในใบสั่ง: แนะนำลำดับรักษาน้ำลายไหล (ยาเฉพาะที่ในปากก่อนยากิน) · เตือนเมื่อมียา anticholinergic ≥2 ตัวร่วม (ท้องผูกรุนแรง/ileus)
+- ยาที่ใช้ร่วม (atropine 1% หยดใต้ลิ้น, ipratropium พ่นใต้ลิ้น, hyoscine, trihexyphenidyl, diphenhydramine, CPM, clonidine, botulinum toxin) → ขนาด off-label + ข้อควรระวัง · atropine eye drop ที่เขียน "หยอดตา" → เตือนให้ระบุ "หยดใต้ลิ้น"
+- คู่มือย่อ: การ์ด "น้ำลายไหลจาก Clozapine" (Chen 2019 meta-analysis · Gupta 2020 · Arias 2025)
+
 ## v0.51.0 — เบาหวานตาม ADA 2027
 - ตรวจอัตโนมัติ: DPP-4i ร่วม GLP-1 RA/GIP-GLP-1 RA (ไม่จับคู่) · SGLT2i ตาม eGFR (เริ่มได้ ≥20) + หยุดชั่วคราวเมื่องดอาหาร/ป่วย/ก่อนผ่าตัด + euglycemic DKA · เพิ่ม SGLT2i/GLP-1 RA ขณะมี SU/insulin → ทบทวนขนาด · pioglitazone กับ HF · finerenone (eGFR ≥25, K, ห้ามร่วม strong CYP3A4 inhibitor) · basal insulin รายสัปดาห์
 - กล่องพิจารณาอย่างเป็นระบบ ② บริบท: สรุปยาเบาหวาน + eGFR
